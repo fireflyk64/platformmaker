@@ -1,0 +1,1745 @@
+{
+ "3UP MOON": {
+  "cell": "ONEUP",
+  "mods": {},
+  "note": "Free pickup worth three lives."
+ },
+ "AMAZING FLYING HAMMER BRO": {
+  "cell": "HAMMER_BRO",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "ANGRY SUN": {
+  "cell": null,
+  "mods": {},
+  "note": "Swoops across the screen."
+ },
+ "ARROW PLATFORM": {
+  "cell": "PLATFORM_H",
+  "mods": {},
+  "note": "32x16, anchor = left cell."
+ },
+ "AXE": {
+  "cell": "AXE",
+  "mods": {},
+  "note": "20x19 sprite, 1 cell."
+ },
+ "BALL & CHAIN": {
+  "cell": "FIREBAR_CW",
+  "mods": {},
+  "note": "Circles a centre."
+ },
+ "BIG BLUE SHY GUY": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "32x32 sprite, anchor = TOP cell (stands on y+1), centred on the anchor cell's left edge."
+ },
+ "BIG BOO": {
+  "cell": "BOO",
+  "mods": {},
+  "note": "64x64 sprite: 4x4 cells, anchor = top-left."
+ },
+ "BIG SHY GUY": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "32x32 sprite, anchor = TOP cell (stands on y+1), centred on the anchor cell's left edge."
+ },
+ "BIG SPARK": {
+  "cell": null,
+  "mods": {},
+  "note": "Runs round walls / fence."
+ },
+ "BLOOPER": {
+  "cell": "BLOOPER",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BLUE BRICK": {
+  "cell": "BRICK",
+  "mods": {
+   "MUSHROOM": "BRICK_MUSH",
+   "FIRE FLOWER": "BRICK_FLOWER",
+   "STAR": "BRICK_STAR",
+   "1UP": "BRICK_1UP",
+   "3UP": "BRICK_1UP",
+   "BEANSTALK": "BRICK_VINE",
+   "POISON SHROOM": "BRICK",
+   "LEAF": "BRICK_MUSH",
+   "BEE SHROOM": "BRICK_MUSH",
+   "SUPER CROWN": "BRICK_MUSH",
+   "CLOUD FLOWER": "BRICK_MUSH",
+   "SUPER FLOWER": "BRICK_MUSH",
+   "CARROT": "BRICK_MUSH",
+   "PENGUIN SUIT": "BRICK_MUSH",
+   "BOOMERANG FLOWER": "BRICK_MUSH",
+   "ROCK SHROOM": "BRICK_MUSH",
+   "FROG SUIT": "BRICK_MUSH",
+   "ICE FLOWER": "BRICK_MUSH",
+   "PYRE FLOWER": "BRICK_MUSH",
+   "BOMB SHROOM": "BRICK_MUSH",
+   "PROPELLER SHROOM": "BRICK_MUSH",
+   "SWOOPER SUIT": "BRICK_MUSH",
+   "KARATE SUIT": "BRICK_MUSH",
+   "TANOOKI SUIT": "BRICK_MUSH",
+   "SHELL SUIT": "BRICK_MUSH",
+   "ACORN": "BRICK_MUSH",
+   "NINJA SUIT": "BRICK_MUSH",
+   "HAMMER SUIT": "BRICK_MUSH",
+   "WALL JUMP SHROOM": "BRICK_MUSH",
+   "RED YOSHI": "BRICK_MUSH",
+   "GREEN YOSHI": "BRICK_MUSH",
+   "YELLOW YOSHI": "BRICK_MUSH",
+   "BLUE YOSHI": "BRICK_MUSH",
+   "JUGEMU SHOE": "BRICK_MUSH",
+   "KURIBO SHOE": "BRICK_MUSH",
+   "BABURU SHOE": "BRICK_MUSH",
+   "SPRING": "BRICK_COIN",
+   "SUPER SPRING": "BRICK_COIN",
+   "P-SWITCH": "BRICK_COIN",
+   "KEY": "BRICK_COIN",
+   "E-SWITCH": "BRICK_COIN",
+   "PROPELLER BLOCK": "BRICK_COIN"
+  },
+  "note": "Coloured brick."
+ },
+ "BLUE POW BLOCK": {
+  "cell": null,
+  "mods": {},
+  "note": "Carried and thrown."
+ },
+ "BLUE SHY GUY": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "BLUE TOAD NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "BOBOMB": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "BOBOMB CANNON": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BOMB BRICK": {
+  "cell": "BRICK",
+  "mods": {
+   "MUSHROOM": "BRICK_MUSH",
+   "FIRE FLOWER": "BRICK_FLOWER",
+   "STAR": "BRICK_STAR",
+   "1UP": "BRICK_1UP",
+   "3UP": "BRICK_1UP",
+   "BEANSTALK": "BRICK_VINE",
+   "POISON SHROOM": "BRICK",
+   "LEAF": "BRICK_MUSH",
+   "BEE SHROOM": "BRICK_MUSH",
+   "SUPER CROWN": "BRICK_MUSH",
+   "CLOUD FLOWER": "BRICK_MUSH",
+   "SUPER FLOWER": "BRICK_MUSH",
+   "CARROT": "BRICK_MUSH",
+   "PENGUIN SUIT": "BRICK_MUSH",
+   "BOOMERANG FLOWER": "BRICK_MUSH",
+   "ROCK SHROOM": "BRICK_MUSH",
+   "FROG SUIT": "BRICK_MUSH",
+   "ICE FLOWER": "BRICK_MUSH",
+   "PYRE FLOWER": "BRICK_MUSH",
+   "BOMB SHROOM": "BRICK_MUSH",
+   "PROPELLER SHROOM": "BRICK_MUSH",
+   "SWOOPER SUIT": "BRICK_MUSH",
+   "KARATE SUIT": "BRICK_MUSH",
+   "TANOOKI SUIT": "BRICK_MUSH",
+   "SHELL SUIT": "BRICK_MUSH",
+   "ACORN": "BRICK_MUSH",
+   "NINJA SUIT": "BRICK_MUSH",
+   "HAMMER SUIT": "BRICK_MUSH",
+   "WALL JUMP SHROOM": "BRICK_MUSH",
+   "RED YOSHI": "BRICK_MUSH",
+   "GREEN YOSHI": "BRICK_MUSH",
+   "YELLOW YOSHI": "BRICK_MUSH",
+   "BLUE YOSHI": "BRICK_MUSH",
+   "JUGEMU SHOE": "BRICK_MUSH",
+   "KURIBO SHOE": "BRICK_MUSH",
+   "BABURU SHOE": "BRICK_MUSH",
+   "SPRING": "BRICK_COIN",
+   "SUPER SPRING": "BRICK_COIN",
+   "P-SWITCH": "BRICK_COIN",
+   "KEY": "BRICK_COIN",
+   "E-SWITCH": "BRICK_COIN",
+   "PROPELLER BLOCK": "BRICK_COIN"
+  },
+  "note": "Explodes and sets off its neighbours when hit; here a plain brick."
+ },
+ "BOMB GUY": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "BOMB TURNIP": {
+  "cell": null,
+  "mods": {},
+  "note": "Pulled out of the ground and thrown."
+ },
+ "BONY BEETLE": {
+  "cell": "BUZZY",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BOO": {
+  "cell": "BOO",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BOO CIRCLE": {
+  "cell": "BOO",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BOOM BOOM": {
+  "cell": "BOSS",
+  "mods": {},
+  "note": "32x32 or 48x32 sprite, anchor = TOP cell (stands on y+1)."
+ },
+ "BOOMERANG BRO": {
+  "cell": "HAMMER_BRO",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "BOTTOM BLOWPIPE": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. 32x16 (16x32) pipe mouth that blows a current."
+ },
+ "BOTTOM FLIPPERS": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. 64x32 (32x64) one-way gate."
+ },
+ "BOUNCE PODOBOO": {
+  "cell": "PODOBOO",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BOUNCER": {
+  "cell": "SPRING",
+  "mods": {},
+  "note": "UNSURE. 40x32 bouncing thing."
+ },
+ "BOWSER": {
+  "cell": "BOSS",
+  "mods": {},
+  "note": "32x48 sprite: 3 cells tall, anchor = TOP cell, centred on the anchor cell's left edge."
+ },
+ "BOWSER NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "BOWSER STATUE": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "UNSURE. A statue that breathes a flame sideways."
+ },
+ "BRICK": {
+  "cell": "BRICK",
+  "mods": {
+   "MUSHROOM": "BRICK_MUSH",
+   "FIRE FLOWER": "BRICK_FLOWER",
+   "STAR": "BRICK_STAR",
+   "1UP": "BRICK_1UP",
+   "3UP": "BRICK_1UP",
+   "BEANSTALK": "BRICK_VINE",
+   "POISON SHROOM": "BRICK",
+   "LEAF": "BRICK_MUSH",
+   "BEE SHROOM": "BRICK_MUSH",
+   "SUPER CROWN": "BRICK_MUSH",
+   "CLOUD FLOWER": "BRICK_MUSH",
+   "SUPER FLOWER": "BRICK_MUSH",
+   "CARROT": "BRICK_MUSH",
+   "PENGUIN SUIT": "BRICK_MUSH",
+   "BOOMERANG FLOWER": "BRICK_MUSH",
+   "ROCK SHROOM": "BRICK_MUSH",
+   "FROG SUIT": "BRICK_MUSH",
+   "ICE FLOWER": "BRICK_MUSH",
+   "PYRE FLOWER": "BRICK_MUSH",
+   "BOMB SHROOM": "BRICK_MUSH",
+   "PROPELLER SHROOM": "BRICK_MUSH",
+   "SWOOPER SUIT": "BRICK_MUSH",
+   "KARATE SUIT": "BRICK_MUSH",
+   "TANOOKI SUIT": "BRICK_MUSH",
+   "SHELL SUIT": "BRICK_MUSH",
+   "ACORN": "BRICK_MUSH",
+   "NINJA SUIT": "BRICK_MUSH",
+   "HAMMER SUIT": "BRICK_MUSH",
+   "WALL JUMP SHROOM": "BRICK_MUSH",
+   "RED YOSHI": "BRICK_MUSH",
+   "GREEN YOSHI": "BRICK_MUSH",
+   "YELLOW YOSHI": "BRICK_MUSH",
+   "BLUE YOSHI": "BRICK_MUSH",
+   "JUGEMU SHOE": "BRICK_MUSH",
+   "KURIBO SHOE": "BRICK_MUSH",
+   "BABURU SHOE": "BRICK_MUSH",
+   "SPRING": "BRICK_COIN",
+   "SUPER SPRING": "BRICK_COIN",
+   "P-SWITCH": "BRICK_COIN",
+   "KEY": "BRICK_COIN",
+   "E-SWITCH": "BRICK_COIN",
+   "PROPELLER BLOCK": "BRICK_COIN"
+  },
+  "note": "No BRICK_POISON cell: poison becomes a plain brick."
+ },
+ "BRICK GOOMBA": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "A walker hiding under a brick (16x19 sprite, 1 cell)."
+ },
+ "BUBBLE COIN": {
+  "cell": "COIN",
+  "mods": {},
+  "note": "32x32 bubble, anchor = top-left cell; the coin is one cell."
+ },
+ "BUBBLE GOOMBA": {
+  "cell": "PARAGOOMBA",
+  "mods": {},
+  "note": "Airborne and stompable."
+ },
+ "BUBBLE ITEM": {
+  "cell": "MUSHROOM",
+  "mods": {
+   "MUSHROOM": "MUSHROOM",
+   "FIRE FLOWER": "MUSHROOM",
+   "STAR": "MUSHROOM",
+   "1UP": "ONEUP",
+   "3UP": "ONEUP",
+   "LEAF": "MUSHROOM",
+   "BEE SHROOM": "MUSHROOM",
+   "SUPER CROWN": "MUSHROOM",
+   "CLOUD FLOWER": "MUSHROOM",
+   "SUPER FLOWER": "MUSHROOM",
+   "CARROT": "MUSHROOM",
+   "PENGUIN SUIT": "MUSHROOM",
+   "BOOMERANG FLOWER": "MUSHROOM",
+   "ROCK SHROOM": "MUSHROOM",
+   "FROG SUIT": "MUSHROOM",
+   "ICE FLOWER": "MUSHROOM",
+   "PYRE FLOWER": "MUSHROOM",
+   "BOMB SHROOM": "MUSHROOM",
+   "PROPELLER SHROOM": "MUSHROOM",
+   "SWOOPER SUIT": "MUSHROOM",
+   "KARATE SUIT": "MUSHROOM",
+   "TANOOKI SUIT": "MUSHROOM",
+   "SHELL SUIT": "MUSHROOM",
+   "ACORN": "MUSHROOM",
+   "NINJA SUIT": "MUSHROOM",
+   "HAMMER SUIT": "MUSHROOM",
+   "WALL JUMP SHROOM": "MUSHROOM",
+   "RED YOSHI": "MUSHROOM",
+   "GREEN YOSHI": "MUSHROOM",
+   "YELLOW YOSHI": "MUSHROOM",
+   "BLUE YOSHI": "MUSHROOM",
+   "JUGEMU SHOE": "MUSHROOM",
+   "KURIBO SHOE": "MUSHROOM",
+   "BABURU SHOE": "MUSHROOM"
+  },
+  "note": "32x32 bubble, anchor = top-left cell, holding the modifier item (free pickup)."
+ },
+ "BULLET BILL": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BULLET GENERATOR": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "BUMP BLOCK": {
+  "cell": "STONE",
+  "mods": {},
+  "note": "Plain solid block. Any TEXT/DESTINATION modifier on its cell belongs to a warp marker on the same cell, not to the block."
+ },
+ "BUZZY BEETLE": {
+  "cell": "BUZZY",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "CEILING SPINY": {
+  "cell": "SPINY",
+  "mods": {},
+  "note": "Walks on the ceiling and drops."
+ },
+ "CHAIN CHOMP": {
+  "cell": "SPINY",
+  "mods": {},
+  "note": "UNSURE. Tethered, lunges, cannot be stomped."
+ },
+ "CHARGING CHUCK": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "CHECKPOINT": {
+  "cell": "CHECKPOINT",
+  "mods": {},
+  "note": "16x48 sprite: 3 cells tall, anchor = TOP cell; the ground is under y+2 (207 of 215). Put the cell at y+2."
+ },
+ "CHEEP CHEEP": {
+  "cell": "CHEEP",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "COIN": {
+  "cell": "COIN",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "COIN CHAIN BLOCK": {
+  "cell": "Q_MULTI",
+  "mods": {},
+  "note": "Lets out a trail of coins."
+ },
+ "COLLAPSING BRIDGE": {
+  "cell": "BRIDGE",
+  "mods": {},
+  "note": "Sprite origin 0,8; 1 cell."
+ },
+ "DIAGONAL CANNON": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "DIG SAND": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. Sand the hero digs down through; solid until dug. AIR keeps the way open; GROUND would close it."
+ },
+ "DINO TORCH": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "DONUT": {
+  "cell": "PLATFORM_FALL",
+  "mods": {},
+  "note": "1 cell; drops after being stood on."
+ },
+ "DOWN RED FIRE PIRANHA PLANT": {
+  "cell": "PIRANHA_DOWN",
+  "mods": {},
+  "note": "Hangs from a pipe mouth pointing down."
+ },
+ "DRY BONES": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "END BOSS": {
+  "cell": "BOSS",
+  "mods": {},
+  "note": "32x32 or 48x32 sprite, anchor = TOP cell (stands on y+1)."
+ },
+ "END CASTLE": {
+  "cell": null,
+  "mods": {},
+  "note": "Scenery, 96x80 sprite with origin 48,64: 6 cells wide, 5 tall; anchor = bottom row, 4th column (covers x-3..x+2, y-4..y); ground is directly under the anchor row. Could be built from CASTLE_BG/CASTLE_TOP/DOOR cells."
+ },
+ "FALLING PLATFORM": {
+  "cell": "PLATFORM_FALL",
+  "mods": {},
+  "note": "48x16 sprite: 3 cells wide, anchor = left cell."
+ },
+ "FALLING SPIKE": {
+  "cell": "SPIKE",
+  "mods": {},
+  "note": "Hangs under a ceiling and drops when the hero is near."
+ },
+ "FIRE BRO": {
+  "cell": "HAMMER_BRO",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "FIRE PIRANHA PLANT": {
+  "cell": "PIRANHA",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "FIRE SNAKE": {
+  "cell": "PODOBOO",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "FIREBAR": {
+  "cell": "FIREBAR_CW",
+  "mods": {},
+  "note": "Direction comes from a CLOCKWISE/COUNTERCLOCKWISE marker on the same cell."
+ },
+ "FISHBONE": {
+  "cell": "CHEEP",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "FLAGPOLE": {
+  "cell": "POLE_TOP",
+  "mods": {},
+  "note": "16x160 sprite: 10 cells tall, anchor = TOP cell; fill POLE below it (y+1..y+9). kit.py puts the anchor 11 rows above the ground row."
+ },
+ "FLIP BLOCK": {
+  "cell": "BRICK",
+  "mods": {
+   "MUSHROOM": "BRICK_MUSH",
+   "FIRE FLOWER": "BRICK_FLOWER",
+   "STAR": "BRICK_STAR",
+   "1UP": "BRICK_1UP",
+   "3UP": "BRICK_1UP",
+   "BEANSTALK": "BRICK_VINE",
+   "POISON SHROOM": "BRICK",
+   "LEAF": "BRICK_MUSH",
+   "BEE SHROOM": "BRICK_MUSH",
+   "SUPER CROWN": "BRICK_MUSH",
+   "CLOUD FLOWER": "BRICK_MUSH",
+   "SUPER FLOWER": "BRICK_MUSH",
+   "CARROT": "BRICK_MUSH",
+   "PENGUIN SUIT": "BRICK_MUSH",
+   "BOOMERANG FLOWER": "BRICK_MUSH",
+   "ROCK SHROOM": "BRICK_MUSH",
+   "FROG SUIT": "BRICK_MUSH",
+   "ICE FLOWER": "BRICK_MUSH",
+   "PYRE FLOWER": "BRICK_MUSH",
+   "BOMB SHROOM": "BRICK_MUSH",
+   "PROPELLER SHROOM": "BRICK_MUSH",
+   "SWOOPER SUIT": "BRICK_MUSH",
+   "KARATE SUIT": "BRICK_MUSH",
+   "TANOOKI SUIT": "BRICK_MUSH",
+   "SHELL SUIT": "BRICK_MUSH",
+   "ACORN": "BRICK_MUSH",
+   "NINJA SUIT": "BRICK_MUSH",
+   "HAMMER SUIT": "BRICK_MUSH",
+   "WALL JUMP SHROOM": "BRICK_MUSH",
+   "RED YOSHI": "BRICK_MUSH",
+   "GREEN YOSHI": "BRICK_MUSH",
+   "YELLOW YOSHI": "BRICK_MUSH",
+   "BLUE YOSHI": "BRICK_MUSH",
+   "JUGEMU SHOE": "BRICK_MUSH",
+   "KURIBO SHOE": "BRICK_MUSH",
+   "BABURU SHOE": "BRICK_MUSH",
+   "SPRING": "BRICK_COIN",
+   "SUPER SPRING": "BRICK_COIN",
+   "P-SWITCH": "BRICK_COIN",
+   "KEY": "BRICK_COIN",
+   "E-SWITCH": "BRICK_COIN",
+   "PROPELLER BLOCK": "BRICK_COIN"
+  },
+  "note": "Spins when hit and lets things through for a moment; nearest is a brick."
+ },
+ "FLURRY": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "GALOOMBA": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "GOLD BOWSER STATUE": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "GOOMBA": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "GRAY BOMB BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY BOOMERANG BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY FEMALE BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY FLOWER BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY LEAF BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY SHELL BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY SHOE BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY STAR BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GRAY SWITCH BLOCK": {
+  "cell": "BRICK",
+  "mods": {},
+  "note": "UNSURE. Solid block that only the named power-up (or switch) removes. BRICK keeps it breakable; use STONE if they should be walls."
+ },
+ "GREEN BRICK": {
+  "cell": "BRICK",
+  "mods": {
+   "MUSHROOM": "BRICK_MUSH",
+   "FIRE FLOWER": "BRICK_FLOWER",
+   "STAR": "BRICK_STAR",
+   "1UP": "BRICK_1UP",
+   "3UP": "BRICK_1UP",
+   "BEANSTALK": "BRICK_VINE",
+   "POISON SHROOM": "BRICK",
+   "LEAF": "BRICK_MUSH",
+   "BEE SHROOM": "BRICK_MUSH",
+   "SUPER CROWN": "BRICK_MUSH",
+   "CLOUD FLOWER": "BRICK_MUSH",
+   "SUPER FLOWER": "BRICK_MUSH",
+   "CARROT": "BRICK_MUSH",
+   "PENGUIN SUIT": "BRICK_MUSH",
+   "BOOMERANG FLOWER": "BRICK_MUSH",
+   "ROCK SHROOM": "BRICK_MUSH",
+   "FROG SUIT": "BRICK_MUSH",
+   "ICE FLOWER": "BRICK_MUSH",
+   "PYRE FLOWER": "BRICK_MUSH",
+   "BOMB SHROOM": "BRICK_MUSH",
+   "PROPELLER SHROOM": "BRICK_MUSH",
+   "SWOOPER SUIT": "BRICK_MUSH",
+   "KARATE SUIT": "BRICK_MUSH",
+   "TANOOKI SUIT": "BRICK_MUSH",
+   "SHELL SUIT": "BRICK_MUSH",
+   "ACORN": "BRICK_MUSH",
+   "NINJA SUIT": "BRICK_MUSH",
+   "HAMMER SUIT": "BRICK_MUSH",
+   "WALL JUMP SHROOM": "BRICK_MUSH",
+   "RED YOSHI": "BRICK_MUSH",
+   "GREEN YOSHI": "BRICK_MUSH",
+   "YELLOW YOSHI": "BRICK_MUSH",
+   "BLUE YOSHI": "BRICK_MUSH",
+   "JUGEMU SHOE": "BRICK_MUSH",
+   "KURIBO SHOE": "BRICK_MUSH",
+   "BABURU SHOE": "BRICK_MUSH",
+   "SPRING": "BRICK_COIN",
+   "SUPER SPRING": "BRICK_COIN",
+   "P-SWITCH": "BRICK_COIN",
+   "KEY": "BRICK_COIN",
+   "E-SWITCH": "BRICK_COIN",
+   "PROPELLER BLOCK": "BRICK_COIN"
+  },
+  "note": "Coloured brick."
+ },
+ "GREEN CHEEP CHEEP": {
+  "cell": "CHEEP",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "GREEN POKEY": {
+  "cell": "SPINY",
+  "mods": {},
+  "note": "UNSURE. A tall cactus that cannot be stomped."
+ },
+ "GREEN TOAD NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "GREY SNIFIT": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "HAMMER BRO": {
+  "cell": "HAMMER_BRO",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "HIDDEN BLOCK": {
+  "cell": "HID_COIN",
+  "mods": {
+   "MUSHROOM": "HID_MUSH",
+   "FIRE FLOWER": "HID_FLOWER",
+   "STAR": "HID_STAR",
+   "1UP": "HID_1UP",
+   "3UP": "HID_1UP",
+   "BEANSTALK": "HID_VINE",
+   "POISON SHROOM": "HID_COIN",
+   "LEAF": "HID_MUSH",
+   "BEE SHROOM": "HID_MUSH",
+   "SUPER CROWN": "HID_MUSH",
+   "CLOUD FLOWER": "HID_MUSH",
+   "SUPER FLOWER": "HID_MUSH",
+   "CARROT": "HID_MUSH",
+   "PENGUIN SUIT": "HID_MUSH",
+   "BOOMERANG FLOWER": "HID_MUSH",
+   "ROCK SHROOM": "HID_MUSH",
+   "FROG SUIT": "HID_MUSH",
+   "ICE FLOWER": "HID_MUSH",
+   "PYRE FLOWER": "HID_MUSH",
+   "BOMB SHROOM": "HID_MUSH",
+   "PROPELLER SHROOM": "HID_MUSH",
+   "SWOOPER SUIT": "HID_MUSH",
+   "KARATE SUIT": "HID_MUSH",
+   "TANOOKI SUIT": "HID_MUSH",
+   "SHELL SUIT": "HID_MUSH",
+   "ACORN": "HID_MUSH",
+   "NINJA SUIT": "HID_MUSH",
+   "HAMMER SUIT": "HID_MUSH",
+   "WALL JUMP SHROOM": "HID_MUSH",
+   "RED YOSHI": "HID_MUSH",
+   "GREEN YOSHI": "HID_MUSH",
+   "YELLOW YOSHI": "HID_MUSH",
+   "BLUE YOSHI": "HID_MUSH",
+   "JUGEMU SHOE": "HID_MUSH",
+   "KURIBO SHOE": "HID_MUSH",
+   "BABURU SHOE": "HID_MUSH",
+   "SPRING": "HID_COIN",
+   "SUPER SPRING": "HID_COIN",
+   "P-SWITCH": "HID_COIN",
+   "KEY": "HID_COIN",
+   "E-SWITCH": "HID_COIN",
+   "PROPELLER BLOCK": "HID_COIN"
+  },
+  "note": "No HID_POISON cell: poison becomes a coin."
+ },
+ "HIDDEN NOTE BLOCK": {
+  "cell": "HID_COIN",
+  "mods": {
+   "MUSHROOM": "HID_MUSH",
+   "FIRE FLOWER": "HID_FLOWER",
+   "STAR": "HID_STAR",
+   "1UP": "HID_1UP",
+   "3UP": "HID_1UP",
+   "BEANSTALK": "HID_VINE",
+   "POISON SHROOM": "HID_COIN",
+   "LEAF": "HID_MUSH",
+   "BEE SHROOM": "HID_MUSH",
+   "SUPER CROWN": "HID_MUSH",
+   "CLOUD FLOWER": "HID_MUSH",
+   "SUPER FLOWER": "HID_MUSH",
+   "CARROT": "HID_MUSH",
+   "PENGUIN SUIT": "HID_MUSH",
+   "BOOMERANG FLOWER": "HID_MUSH",
+   "ROCK SHROOM": "HID_MUSH",
+   "FROG SUIT": "HID_MUSH",
+   "ICE FLOWER": "HID_MUSH",
+   "PYRE FLOWER": "HID_MUSH",
+   "BOMB SHROOM": "HID_MUSH",
+   "PROPELLER SHROOM": "HID_MUSH",
+   "SWOOPER SUIT": "HID_MUSH",
+   "KARATE SUIT": "HID_MUSH",
+   "TANOOKI SUIT": "HID_MUSH",
+   "SHELL SUIT": "HID_MUSH",
+   "ACORN": "HID_MUSH",
+   "NINJA SUIT": "HID_MUSH",
+   "HAMMER SUIT": "HID_MUSH",
+   "WALL JUMP SHROOM": "HID_MUSH",
+   "RED YOSHI": "HID_MUSH",
+   "GREEN YOSHI": "HID_MUSH",
+   "YELLOW YOSHI": "HID_MUSH",
+   "BLUE YOSHI": "HID_MUSH",
+   "JUGEMU SHOE": "HID_MUSH",
+   "KURIBO SHOE": "HID_MUSH",
+   "BABURU SHOE": "HID_MUSH",
+   "SPRING": "HID_COIN",
+   "SUPER SPRING": "HID_COIN",
+   "P-SWITCH": "HID_COIN",
+   "KEY": "HID_COIN",
+   "E-SWITCH": "HID_COIN",
+   "PROPELLER BLOCK": "HID_COIN"
+  },
+  "note": "Invisible note block; nearest is an invisible coin block (stays passable until hit)."
+ },
+ "HIDDEN SPRING": {
+  "cell": "SPRING",
+  "mods": {},
+  "note": "UNSURE. Invisible until touched."
+ },
+ "HIDDEN WARP NOTE BLOCK": {
+  "cell": "HID_COIN",
+  "mods": {
+   "MUSHROOM": "HID_MUSH",
+   "FIRE FLOWER": "HID_FLOWER",
+   "STAR": "HID_STAR",
+   "1UP": "HID_1UP",
+   "3UP": "HID_1UP",
+   "BEANSTALK": "HID_VINE",
+   "POISON SHROOM": "HID_COIN",
+   "LEAF": "HID_MUSH",
+   "BEE SHROOM": "HID_MUSH",
+   "SUPER CROWN": "HID_MUSH",
+   "CLOUD FLOWER": "HID_MUSH",
+   "SUPER FLOWER": "HID_MUSH",
+   "CARROT": "HID_MUSH",
+   "PENGUIN SUIT": "HID_MUSH",
+   "BOOMERANG FLOWER": "HID_MUSH",
+   "ROCK SHROOM": "HID_MUSH",
+   "FROG SUIT": "HID_MUSH",
+   "ICE FLOWER": "HID_MUSH",
+   "PYRE FLOWER": "HID_MUSH",
+   "BOMB SHROOM": "HID_MUSH",
+   "PROPELLER SHROOM": "HID_MUSH",
+   "SWOOPER SUIT": "HID_MUSH",
+   "KARATE SUIT": "HID_MUSH",
+   "TANOOKI SUIT": "HID_MUSH",
+   "SHELL SUIT": "HID_MUSH",
+   "ACORN": "HID_MUSH",
+   "NINJA SUIT": "HID_MUSH",
+   "HAMMER SUIT": "HID_MUSH",
+   "WALL JUMP SHROOM": "HID_MUSH",
+   "RED YOSHI": "HID_MUSH",
+   "GREEN YOSHI": "HID_MUSH",
+   "YELLOW YOSHI": "HID_MUSH",
+   "BLUE YOSHI": "HID_MUSH",
+   "JUGEMU SHOE": "HID_MUSH",
+   "KURIBO SHOE": "HID_MUSH",
+   "BABURU SHOE": "HID_MUSH",
+   "SPRING": "HID_COIN",
+   "SUPER SPRING": "HID_COIN",
+   "P-SWITCH": "HID_COIN",
+   "KEY": "HID_COIN",
+   "E-SWITCH": "HID_COIN",
+   "PROPELLER BLOCK": "HID_COIN"
+  },
+  "note": "Invisible note block; nearest is an invisible coin block (stays passable until hit)."
+ },
+ "HIDDEN YELLOW NOTE BLOCK": {
+  "cell": "HID_COIN",
+  "mods": {
+   "MUSHROOM": "HID_MUSH",
+   "FIRE FLOWER": "HID_FLOWER",
+   "STAR": "HID_STAR",
+   "1UP": "HID_1UP",
+   "3UP": "HID_1UP",
+   "BEANSTALK": "HID_VINE",
+   "POISON SHROOM": "HID_COIN",
+   "LEAF": "HID_MUSH",
+   "BEE SHROOM": "HID_MUSH",
+   "SUPER CROWN": "HID_MUSH",
+   "CLOUD FLOWER": "HID_MUSH",
+   "SUPER FLOWER": "HID_MUSH",
+   "CARROT": "HID_MUSH",
+   "PENGUIN SUIT": "HID_MUSH",
+   "BOOMERANG FLOWER": "HID_MUSH",
+   "ROCK SHROOM": "HID_MUSH",
+   "FROG SUIT": "HID_MUSH",
+   "ICE FLOWER": "HID_MUSH",
+   "PYRE FLOWER": "HID_MUSH",
+   "BOMB SHROOM": "HID_MUSH",
+   "PROPELLER SHROOM": "HID_MUSH",
+   "SWOOPER SUIT": "HID_MUSH",
+   "KARATE SUIT": "HID_MUSH",
+   "TANOOKI SUIT": "HID_MUSH",
+   "SHELL SUIT": "HID_MUSH",
+   "ACORN": "HID_MUSH",
+   "NINJA SUIT": "HID_MUSH",
+   "HAMMER SUIT": "HID_MUSH",
+   "WALL JUMP SHROOM": "HID_MUSH",
+   "RED YOSHI": "HID_MUSH",
+   "GREEN YOSHI": "HID_MUSH",
+   "YELLOW YOSHI": "HID_MUSH",
+   "BLUE YOSHI": "HID_MUSH",
+   "JUGEMU SHOE": "HID_MUSH",
+   "KURIBO SHOE": "HID_MUSH",
+   "BABURU SHOE": "HID_MUSH",
+   "SPRING": "HID_COIN",
+   "SUPER SPRING": "HID_COIN",
+   "P-SWITCH": "HID_COIN",
+   "KEY": "HID_COIN",
+   "E-SWITCH": "HID_COIN",
+   "PROPELLER BLOCK": "HID_COIN"
+  },
+  "note": "Invisible note block; nearest is an invisible coin block (stays passable until hit)."
+ },
+ "HOMING BULLET BILL": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "HYPER KOOPA": {
+  "cell": "KOOPA",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "HYPER NET KOOPA": {
+  "cell": "PARAKOOPA",
+  "mods": {},
+  "note": "UNSURE. Climbs about on fence tiles (slots 34-36,27-31); a flyer is the nearest thing that stays in the air."
+ },
+ "HYPER PARAKOOPA": {
+  "cell": "PARAKOOPA",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "ICE COIN": {
+  "cell": "ICE",
+  "mods": {},
+  "note": "A coin frozen in a solid ice block."
+ },
+ "ICE MUNCHER": {
+  "cell": "ICE",
+  "mods": {},
+  "note": "A frozen biter: a safe solid ice block."
+ },
+ "JELECTRO": {
+  "cell": "SPIKE",
+  "mods": {},
+  "note": "Still water hazard."
+ },
+ "JUMP MARIO": {
+  "cell": "START",
+  "mods": {},
+  "note": "Alternative start (hero jumps in). Occurs once."
+ },
+ "JUMP PIRANHA PLANT": {
+  "cell": "PIRANHA",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "JUMPING KOOPA": {
+  "cell": "PARAKOOPA",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "KEY": {
+  "cell": null,
+  "mods": {},
+  "note": "Opens LOCKED DOOR markers."
+ },
+ "KOOPA": {
+  "cell": "KOOPA",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "LARGE BLOCK": {
+  "cell": "Q_COIN",
+  "mods": {
+   "MUSHROOM": "Q_MUSH",
+   "FIRE FLOWER": "Q_FLOWER",
+   "STAR": "Q_STAR",
+   "1UP": "Q_1UP",
+   "3UP": "Q_1UP",
+   "BEANSTALK": "Q_VINE",
+   "POISON SHROOM": "Q_POISON",
+   "LEAF": "Q_MUSH",
+   "BEE SHROOM": "Q_MUSH",
+   "SUPER CROWN": "Q_MUSH",
+   "CLOUD FLOWER": "Q_MUSH",
+   "SUPER FLOWER": "Q_MUSH",
+   "CARROT": "Q_MUSH",
+   "PENGUIN SUIT": "Q_MUSH",
+   "BOOMERANG FLOWER": "Q_MUSH",
+   "ROCK SHROOM": "Q_MUSH",
+   "FROG SUIT": "Q_MUSH",
+   "ICE FLOWER": "Q_MUSH",
+   "PYRE FLOWER": "Q_MUSH",
+   "BOMB SHROOM": "Q_MUSH",
+   "PROPELLER SHROOM": "Q_MUSH",
+   "SWOOPER SUIT": "Q_MUSH",
+   "KARATE SUIT": "Q_MUSH",
+   "TANOOKI SUIT": "Q_MUSH",
+   "SHELL SUIT": "Q_MUSH",
+   "ACORN": "Q_MUSH",
+   "NINJA SUIT": "Q_MUSH",
+   "HAMMER SUIT": "Q_MUSH",
+   "WALL JUMP SHROOM": "Q_MUSH",
+   "RED YOSHI": "Q_MUSH",
+   "GREEN YOSHI": "Q_MUSH",
+   "YELLOW YOSHI": "Q_MUSH",
+   "BLUE YOSHI": "Q_MUSH",
+   "JUGEMU SHOE": "Q_MUSH",
+   "KURIBO SHOE": "Q_MUSH",
+   "BABURU SHOE": "Q_MUSH",
+   "SPRING": "Q_COIN",
+   "SUPER SPRING": "Q_COIN",
+   "P-SWITCH": "Q_COIN",
+   "KEY": "Q_COIN",
+   "E-SWITCH": "Q_COIN",
+   "PROPELLER BLOCK": "Q_COIN"
+  },
+  "note": "32x32 sprite: 2x2 cells, anchor = top-left cell. One item. Suggest the mapped cell at the anchor and USED/STONE in the other three."
+ },
+ "LARGE CANNONBALL": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "32x32 launcher, anchor = top-left cell."
+ },
+ "LARGE FIREBAR": {
+  "cell": "FIREBAR_CW",
+  "mods": {},
+  "note": "Direction comes from a CLOCKWISE/COUNTERCLOCKWISE marker on the same cell."
+ },
+ "LARGE TURNIP": {
+  "cell": null,
+  "mods": {},
+  "note": "Pulled out of the ground and thrown."
+ },
+ "LAVA": {
+  "cell": "LAVA_TOP",
+  "mods": {},
+  "note": "1 cell; fill LAVA below it to the bottom of the section."
+ },
+ "LAVA LEFT SLOPE": {
+  "cell": "LAVA_TOP",
+  "mods": {},
+  "note": "Sloped lava surface (32x32 / 16x32 sprite, anchor top-left). One use each."
+ },
+ "LAVA LEFT STEEP SLOPE": {
+  "cell": "LAVA_TOP",
+  "mods": {},
+  "note": "Sloped lava surface (32x32 / 16x32 sprite, anchor top-left). One use each."
+ },
+ "LAVA LOTUS": {
+  "cell": "PODOBOO",
+  "mods": {},
+  "note": "UNSURE. Sits on the floor and throws fire upwards."
+ },
+ "LEFT FLIPPERS": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. 64x32 (32x64) one-way gate."
+ },
+ "LEFT WALL TRIANGLE": {
+  "cell": null,
+  "mods": {},
+  "note": "Lets the hero run up a wall."
+ },
+ "LINE GRINDER": {
+  "cell": "SPIKE",
+  "mods": {},
+  "note": "UNSURE. Moving saw; here a still hazard."
+ },
+ "LUDWIG VON KOOPA": {
+  "cell": "BOSS",
+  "mods": {},
+  "note": "32x32 or 48x32 sprite, anchor = TOP cell (stands on y+1)."
+ },
+ "LUIGI NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "MAGIKOOPA": {
+  "cell": "HAMMER_BRO",
+  "mods": {},
+  "note": "UNSURE. Stands and shoots."
+ },
+ "MARIO": {
+  "cell": "START",
+  "mods": {},
+  "note": "16x32 sprite, anchor = TOP cell: he stands on the cell below the anchor (feet row = y+1)."
+ },
+ "MECHAKOOPA": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "MESSAGE BLOCK": {
+  "cell": null,
+  "mods": {},
+  "note": "Shows its MESSAGE modifier when hit."
+ },
+ "MONTY MOLE": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "MOVING PIPE": {
+  "cell": "PLATFORM_V",
+  "mods": {},
+  "note": "32x16 pipe mouth that rises and sinks, anchor = left cell."
+ },
+ "MOVING PLATFORM": {
+  "cell": "PLATFORM_H",
+  "mods": {},
+  "note": "48x16 sprite: 3 cells wide, anchor = left cell. Direction from an UP/DOWN/LEFT/RIGHT marker."
+ },
+ "MOVING ROPE": {
+  "cell": null,
+  "mods": {},
+  "note": "A rope to hang from that travels."
+ },
+ "MOVING SAW": {
+  "cell": "SPIKE",
+  "mods": {},
+  "note": "UNSURE. Moving saw; here a still hazard."
+ },
+ "MULTICOIN BLOCK": {
+  "cell": "Q_MULTI",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "MULTICOIN SHROOM BLOCK": {
+  "cell": "Q_MULTI",
+  "mods": {},
+  "note": "Many coins, then a mushroom."
+ },
+ "NET KOOPA": {
+  "cell": "PARAKOOPA",
+  "mods": {},
+  "note": "UNSURE. Climbs about on fence tiles (slots 34-36,27-31); a flyer is the nearest thing that stays in the air."
+ },
+ "NET SPARK": {
+  "cell": null,
+  "mods": {},
+  "note": "Runs round walls / fence."
+ },
+ "NINJI": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "NIPPER": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "NOKOBON": {
+  "cell": "KOOPA",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "NONE NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "NOTE BLOCK": {
+  "cell": "NOTE",
+  "mods": {},
+  "note": "A modifier is what it holds; NOTE has no contents."
+ },
+ "ON OFF BLOCK": {
+  "cell": "STONE",
+  "mods": {},
+  "note": "UNSURE. The switch that flips ON OFF PLATFORMs; here just a solid block."
+ },
+ "ON OFF PLATFORM": {
+  "cell": "STONE",
+  "mods": {},
+  "note": "UNSURE. Solid only in one switch state (starting state not determined); 914 uses."
+ },
+ "P-COIN": {
+  "cell": "COIN",
+  "mods": {},
+  "note": "UNSURE. A coin tied to the P-switch (becomes a block / only appears while it runs)."
+ },
+ "P-PLATFORM": {
+  "cell": null,
+  "mods": {},
+  "note": "Exists only while a P-switch runs."
+ },
+ "P-SWITCH": {
+  "cell": null,
+  "mods": {},
+  "note": "Switch."
+ },
+ "PARACHUTE GALOOMBA": {
+  "cell": "PARAGOOMBA",
+  "mods": {},
+  "note": "Airborne and stompable."
+ },
+ "PARAGOOMBA": {
+  "cell": "PARAGOOMBA",
+  "mods": {},
+  "note": "Airborne and stompable."
+ },
+ "PARAKOOPA": {
+  "cell": "PARAKOOPA",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "PEACH NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "PHANTO": {
+  "cell": null,
+  "mods": {},
+  "note": "Chases whoever holds the key."
+ },
+ "PIRANHA PLANT": {
+  "cell": "PIRANHA",
+  "mods": {},
+  "note": "16x32 sprite; placed on the cell above the LEFT cell of a 2-wide pipe mouth (kit.py), drawn centred on the pipe."
+ },
+ "POKEY": {
+  "cell": "SPINY",
+  "mods": {},
+  "note": "UNSURE. A tall cactus that cannot be stomped."
+ },
+ "PORCU PUFFER": {
+  "cell": "CHEEP",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "PORCUPO": {
+  "cell": "SPINY",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "PROPELLER BLOCK": {
+  "cell": null,
+  "mods": {},
+  "note": "Carried item."
+ },
+ "QUAD CANNON": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "32x32 launcher, anchor = top-left cell."
+ },
+ "QUESTION BLOCK": {
+  "cell": "Q_COIN",
+  "mods": {
+   "MUSHROOM": "Q_MUSH",
+   "FIRE FLOWER": "Q_FLOWER",
+   "STAR": "Q_STAR",
+   "1UP": "Q_1UP",
+   "3UP": "Q_1UP",
+   "BEANSTALK": "Q_VINE",
+   "POISON SHROOM": "Q_POISON",
+   "LEAF": "Q_MUSH",
+   "BEE SHROOM": "Q_MUSH",
+   "SUPER CROWN": "Q_MUSH",
+   "CLOUD FLOWER": "Q_MUSH",
+   "SUPER FLOWER": "Q_MUSH",
+   "CARROT": "Q_MUSH",
+   "PENGUIN SUIT": "Q_MUSH",
+   "BOOMERANG FLOWER": "Q_MUSH",
+   "ROCK SHROOM": "Q_MUSH",
+   "FROG SUIT": "Q_MUSH",
+   "ICE FLOWER": "Q_MUSH",
+   "PYRE FLOWER": "Q_MUSH",
+   "BOMB SHROOM": "Q_MUSH",
+   "PROPELLER SHROOM": "Q_MUSH",
+   "SWOOPER SUIT": "Q_MUSH",
+   "KARATE SUIT": "Q_MUSH",
+   "TANOOKI SUIT": "Q_MUSH",
+   "SHELL SUIT": "Q_MUSH",
+   "ACORN": "Q_MUSH",
+   "NINJA SUIT": "Q_MUSH",
+   "HAMMER SUIT": "Q_MUSH",
+   "WALL JUMP SHROOM": "Q_MUSH",
+   "RED YOSHI": "Q_MUSH",
+   "GREEN YOSHI": "Q_MUSH",
+   "YELLOW YOSHI": "Q_MUSH",
+   "BLUE YOSHI": "Q_MUSH",
+   "JUGEMU SHOE": "Q_MUSH",
+   "KURIBO SHOE": "Q_MUSH",
+   "BABURU SHOE": "Q_MUSH",
+   "SPRING": "Q_COIN",
+   "SUPER SPRING": "Q_COIN",
+   "P-SWITCH": "Q_COIN",
+   "KEY": "Q_COIN",
+   "E-SWITCH": "Q_COIN",
+   "PROPELLER BLOCK": "Q_COIN"
+  },
+  "note": "1 cell."
+ },
+ "QUICKSAND": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. Not solid: the hero sinks slowly and dies at the bottom. No such cell."
+ },
+ "RED BRICK": {
+  "cell": "BRICK",
+  "mods": {
+   "MUSHROOM": "BRICK_MUSH",
+   "FIRE FLOWER": "BRICK_FLOWER",
+   "STAR": "BRICK_STAR",
+   "1UP": "BRICK_1UP",
+   "3UP": "BRICK_1UP",
+   "BEANSTALK": "BRICK_VINE",
+   "POISON SHROOM": "BRICK",
+   "LEAF": "BRICK_MUSH",
+   "BEE SHROOM": "BRICK_MUSH",
+   "SUPER CROWN": "BRICK_MUSH",
+   "CLOUD FLOWER": "BRICK_MUSH",
+   "SUPER FLOWER": "BRICK_MUSH",
+   "CARROT": "BRICK_MUSH",
+   "PENGUIN SUIT": "BRICK_MUSH",
+   "BOOMERANG FLOWER": "BRICK_MUSH",
+   "ROCK SHROOM": "BRICK_MUSH",
+   "FROG SUIT": "BRICK_MUSH",
+   "ICE FLOWER": "BRICK_MUSH",
+   "PYRE FLOWER": "BRICK_MUSH",
+   "BOMB SHROOM": "BRICK_MUSH",
+   "PROPELLER SHROOM": "BRICK_MUSH",
+   "SWOOPER SUIT": "BRICK_MUSH",
+   "KARATE SUIT": "BRICK_MUSH",
+   "TANOOKI SUIT": "BRICK_MUSH",
+   "SHELL SUIT": "BRICK_MUSH",
+   "ACORN": "BRICK_MUSH",
+   "NINJA SUIT": "BRICK_MUSH",
+   "HAMMER SUIT": "BRICK_MUSH",
+   "WALL JUMP SHROOM": "BRICK_MUSH",
+   "RED YOSHI": "BRICK_MUSH",
+   "GREEN YOSHI": "BRICK_MUSH",
+   "YELLOW YOSHI": "BRICK_MUSH",
+   "BLUE YOSHI": "BRICK_MUSH",
+   "JUGEMU SHOE": "BRICK_MUSH",
+   "KURIBO SHOE": "BRICK_MUSH",
+   "BABURU SHOE": "BRICK_MUSH",
+   "SPRING": "BRICK_COIN",
+   "SUPER SPRING": "BRICK_COIN",
+   "P-SWITCH": "BRICK_COIN",
+   "KEY": "BRICK_COIN",
+   "E-SWITCH": "BRICK_COIN",
+   "PROPELLER BLOCK": "BRICK_COIN"
+  },
+  "note": "Coloured brick."
+ },
+ "RED KOOPA": {
+  "cell": "KOOPA_RED",
+  "mods": {},
+  "note": "16x32 sprite, anchor = feet cell."
+ },
+ "RED NET KOOPA": {
+  "cell": "PARAKOOPA_RED",
+  "mods": {},
+  "note": "UNSURE. As NET KOOPA."
+ },
+ "RED NINJI": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "RED PANSER": {
+  "cell": "HAMMER_BRO",
+  "mods": {},
+  "note": "UNSURE. Stands and shoots."
+ },
+ "RED PARAKOOPA": {
+  "cell": "PARAKOOPA_RED",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "RED TOAD NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "REX": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "32x32 sprite, anchor = TOP cell (stands on y+1), centred on the anchor cell's left edge."
+ },
+ "RIGHT BLOWPIPE": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. 32x16 (16x32) pipe mouth that blows a current."
+ },
+ "RIGHT CONVEYOR BELT": {
+  "cell": "STONE",
+  "mods": {},
+  "note": "Solid; the belt movement is lost."
+ },
+ "RIGHT WALL TRIANGLE": {
+  "cell": null,
+  "mods": {},
+  "note": "Lets the hero run up a wall."
+ },
+ "RIP VAN FISH": {
+  "cell": "CHEEP",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "ROCKY WRENCH": {
+  "cell": "PIRANHA",
+  "mods": {},
+  "note": "UNSURE. Pops up out of a hole and throws."
+ },
+ "ROSALINA NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "ROTODISC": {
+  "cell": "FIREBAR_CW",
+  "mods": {},
+  "note": "Circles a centre."
+ },
+ "ROULETTE BLOCK": {
+  "cell": "Q_MUSH",
+  "mods": {
+   "MUSHROOM": "Q_MUSH",
+   "FIRE FLOWER": "Q_FLOWER",
+   "STAR": "Q_STAR",
+   "1UP": "Q_1UP",
+   "3UP": "Q_1UP",
+   "BEANSTALK": "Q_VINE",
+   "POISON SHROOM": "Q_POISON",
+   "LEAF": "Q_MUSH",
+   "BEE SHROOM": "Q_MUSH",
+   "SUPER CROWN": "Q_MUSH",
+   "CLOUD FLOWER": "Q_MUSH",
+   "SUPER FLOWER": "Q_MUSH",
+   "CARROT": "Q_MUSH",
+   "PENGUIN SUIT": "Q_MUSH",
+   "BOOMERANG FLOWER": "Q_MUSH",
+   "ROCK SHROOM": "Q_MUSH",
+   "FROG SUIT": "Q_MUSH",
+   "ICE FLOWER": "Q_MUSH",
+   "PYRE FLOWER": "Q_MUSH",
+   "BOMB SHROOM": "Q_MUSH",
+   "PROPELLER SHROOM": "Q_MUSH",
+   "SWOOPER SUIT": "Q_MUSH",
+   "KARATE SUIT": "Q_MUSH",
+   "TANOOKI SUIT": "Q_MUSH",
+   "SHELL SUIT": "Q_MUSH",
+   "ACORN": "Q_MUSH",
+   "NINJA SUIT": "Q_MUSH",
+   "HAMMER SUIT": "Q_MUSH",
+   "WALL JUMP SHROOM": "Q_MUSH",
+   "RED YOSHI": "Q_MUSH",
+   "GREEN YOSHI": "Q_MUSH",
+   "YELLOW YOSHI": "Q_MUSH",
+   "BLUE YOSHI": "Q_MUSH",
+   "JUGEMU SHOE": "Q_MUSH",
+   "KURIBO SHOE": "Q_MUSH",
+   "BABURU SHOE": "Q_MUSH",
+   "SPRING": "Q_COIN",
+   "SUPER SPRING": "Q_COIN",
+   "P-SWITCH": "Q_COIN",
+   "KEY": "Q_COIN",
+   "E-SWITCH": "Q_COIN",
+   "PROPELLER BLOCK": "Q_COIN"
+  },
+  "note": "Gives whichever item is showing when hit."
+ },
+ "SHOE GOOMBA": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "SHY GUY": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "SKULL RAFT": {
+  "cell": "PLATFORM_H",
+  "mods": {},
+  "note": "1-cell raft that rides on lava."
+ },
+ "SLEDGE BRO": {
+  "cell": "HAMMER_BRO",
+  "mods": {},
+  "note": "24x32 sprite, anchor = TOP cell (stands on y+1)."
+ },
+ "SNIFIT": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "SPIKED BLOCK": {
+  "cell": "SPIKE",
+  "mods": {},
+  "note": "32x32 sprite with origin 8,8 = one 16x16 block with spikes sticking out all round."
+ },
+ "SPIKED CHEEP CHEEP": {
+  "cell": "CHEEP",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "SPINNING PLATFORM": {
+  "cell": "PLATFORM_H",
+  "mods": {},
+  "note": "UNSURE. 56x56 wheel of platforms."
+ },
+ "SPINY": {
+  "cell": "SPINY",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "SPRING": {
+  "cell": "SPRING",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "STAR TURNIP": {
+  "cell": null,
+  "mods": {},
+  "note": "Pulled out of the ground and thrown."
+ },
+ "STORM GENERATOR": {
+  "cell": null,
+  "mods": {},
+  "note": "Weather."
+ },
+ "SUPER SPRING": {
+  "cell": "SPRING",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "SWOOPER": {
+  "cell": "PARAGOOMBA",
+  "mods": {},
+  "note": "Airborne and stompable."
+ },
+ "THWIMP": {
+  "cell": "THWOMP",
+  "mods": {},
+  "note": "UNSURE. A 1-cell thwomp that hops in arcs."
+ },
+ "THWOMP": {
+  "cell": "THWOMP",
+  "mods": {},
+  "note": "32x32 sprite: 2x2 cells, anchor = top-left."
+ },
+ "TIMED PLATFORM": {
+  "cell": "PLATFORM_FALL",
+  "mods": {},
+  "note": "32x16; vanishes after the time in its TEXT modifier."
+ },
+ "TIMED SPRING": {
+  "cell": "SPRING",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "TOAD HOUSE": {
+  "cell": null,
+  "mods": {},
+  "note": "Scenery/bonus house, 96x112 sprite with origin 40,80. Occurs once."
+ },
+ "TOP BLOWPIPE": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. 32x16 (16x32) pipe mouth that blows a current."
+ },
+ "TOP FLIPPERS": {
+  "cell": null,
+  "mods": {},
+  "note": "UNSURE. 64x32 (32x64) one-way gate."
+ },
+ "TORPEDO TED": {
+  "cell": "BULLET",
+  "mods": {},
+  "note": "32x32 launcher, anchor = top-left cell."
+ },
+ "TOUCH-START MOVING PLATFORM": {
+  "cell": "PLATFORM_H",
+  "mods": {},
+  "note": "48x16 sprite: 3 cells wide, anchor = left cell. Direction from an UP/DOWN/LEFT/RIGHT marker."
+ },
+ "TOUCH-START MOVING ROPE": {
+  "cell": null,
+  "mods": {},
+  "note": "A rope to hang from that travels."
+ },
+ "TRIPLE BLOCK": {
+  "cell": "Q_COIN",
+  "mods": {
+   "MUSHROOM": "Q_MUSH",
+   "FIRE FLOWER": "Q_FLOWER",
+   "STAR": "Q_STAR",
+   "1UP": "Q_1UP",
+   "3UP": "Q_1UP",
+   "BEANSTALK": "Q_VINE",
+   "POISON SHROOM": "Q_POISON",
+   "LEAF": "Q_MUSH",
+   "BEE SHROOM": "Q_MUSH",
+   "SUPER CROWN": "Q_MUSH",
+   "CLOUD FLOWER": "Q_MUSH",
+   "SUPER FLOWER": "Q_MUSH",
+   "CARROT": "Q_MUSH",
+   "PENGUIN SUIT": "Q_MUSH",
+   "BOOMERANG FLOWER": "Q_MUSH",
+   "ROCK SHROOM": "Q_MUSH",
+   "FROG SUIT": "Q_MUSH",
+   "ICE FLOWER": "Q_MUSH",
+   "PYRE FLOWER": "Q_MUSH",
+   "BOMB SHROOM": "Q_MUSH",
+   "PROPELLER SHROOM": "Q_MUSH",
+   "SWOOPER SUIT": "Q_MUSH",
+   "KARATE SUIT": "Q_MUSH",
+   "TANOOKI SUIT": "Q_MUSH",
+   "SHELL SUIT": "Q_MUSH",
+   "ACORN": "Q_MUSH",
+   "NINJA SUIT": "Q_MUSH",
+   "HAMMER SUIT": "Q_MUSH",
+   "WALL JUMP SHROOM": "Q_MUSH",
+   "RED YOSHI": "Q_MUSH",
+   "GREEN YOSHI": "Q_MUSH",
+   "YELLOW YOSHI": "Q_MUSH",
+   "BLUE YOSHI": "Q_MUSH",
+   "JUGEMU SHOE": "Q_MUSH",
+   "KURIBO SHOE": "Q_MUSH",
+   "BABURU SHOE": "Q_MUSH",
+   "SPRING": "Q_COIN",
+   "SUPER SPRING": "Q_COIN",
+   "P-SWITCH": "Q_COIN",
+   "KEY": "Q_COIN",
+   "E-SWITCH": "Q_COIN",
+   "PROPELLER BLOCK": "Q_COIN"
+  },
+  "note": "48x16 sprite: 3 cells wide, anchor = left cell (x..x+2). One item for the whole block. Suggest the item cell in the middle (x+1) and Q_COIN either side."
+ },
+ "TRIPLE HIDDEN BLOCK": {
+  "cell": "HID_COIN",
+  "mods": {
+   "MUSHROOM": "HID_MUSH",
+   "FIRE FLOWER": "HID_FLOWER",
+   "STAR": "HID_STAR",
+   "1UP": "HID_1UP",
+   "3UP": "HID_1UP",
+   "BEANSTALK": "HID_VINE",
+   "POISON SHROOM": "HID_COIN",
+   "LEAF": "HID_MUSH",
+   "BEE SHROOM": "HID_MUSH",
+   "SUPER CROWN": "HID_MUSH",
+   "CLOUD FLOWER": "HID_MUSH",
+   "SUPER FLOWER": "HID_MUSH",
+   "CARROT": "HID_MUSH",
+   "PENGUIN SUIT": "HID_MUSH",
+   "BOOMERANG FLOWER": "HID_MUSH",
+   "ROCK SHROOM": "HID_MUSH",
+   "FROG SUIT": "HID_MUSH",
+   "ICE FLOWER": "HID_MUSH",
+   "PYRE FLOWER": "HID_MUSH",
+   "BOMB SHROOM": "HID_MUSH",
+   "PROPELLER SHROOM": "HID_MUSH",
+   "SWOOPER SUIT": "HID_MUSH",
+   "KARATE SUIT": "HID_MUSH",
+   "TANOOKI SUIT": "HID_MUSH",
+   "SHELL SUIT": "HID_MUSH",
+   "ACORN": "HID_MUSH",
+   "NINJA SUIT": "HID_MUSH",
+   "HAMMER SUIT": "HID_MUSH",
+   "WALL JUMP SHROOM": "HID_MUSH",
+   "RED YOSHI": "HID_MUSH",
+   "GREEN YOSHI": "HID_MUSH",
+   "YELLOW YOSHI": "HID_MUSH",
+   "BLUE YOSHI": "HID_MUSH",
+   "JUGEMU SHOE": "HID_MUSH",
+   "KURIBO SHOE": "HID_MUSH",
+   "BABURU SHOE": "HID_MUSH",
+   "SPRING": "HID_COIN",
+   "SUPER SPRING": "HID_COIN",
+   "P-SWITCH": "HID_COIN",
+   "KEY": "HID_COIN",
+   "E-SWITCH": "HID_COIN",
+   "PROPELLER BLOCK": "HID_COIN"
+  },
+  "note": "48x16 sprite: 3 cells wide, anchor = left cell (x..x+2), invisible until hit. One item."
+ },
+ "UP ENGINE": {
+  "cell": "PODOBOO",
+  "mods": {},
+  "note": "UNSURE. Airship burner: a 16x48 flame that shoots up from the anchor cell at intervals."
+ },
+ "URCHIN": {
+  "cell": "SPIKE",
+  "mods": {},
+  "note": "UNSURE. 32x32 moving water hazard, anchor top-left."
+ },
+ "VINE": {
+  "cell": "VINE",
+  "mods": {},
+  "note": "1 cell."
+ },
+ "VULCANO LOTUS": {
+  "cell": "PODOBOO",
+  "mods": {},
+  "note": "UNSURE. Sits on the floor and throws fire upwards."
+ },
+ "WALUIGI NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ },
+ "WARP NOTE BLOCK": {
+  "cell": "NOTE",
+  "mods": {},
+  "note": "Bounces the hero to another section: 2 of 29 carry TEXT:ID,SECTION and are warp entrances like a WARP MARKER."
+ },
+ "WENDY KOOPA": {
+  "cell": "BOSS",
+  "mods": {},
+  "note": "32x32 or 48x32 sprite, anchor = TOP cell (stands on y+1)."
+ },
+ "WIGGLER": {
+  "cell": "GOOMBA",
+  "mods": {},
+  "note": "Walker (or hopper) that can be stomped."
+ },
+ "WINGED BLOCK": {
+  "cell": "Q_COIN",
+  "mods": {
+   "MUSHROOM": "Q_MUSH",
+   "FIRE FLOWER": "Q_FLOWER",
+   "STAR": "Q_STAR",
+   "1UP": "Q_1UP",
+   "3UP": "Q_1UP",
+   "BEANSTALK": "Q_VINE",
+   "POISON SHROOM": "Q_POISON",
+   "LEAF": "Q_MUSH",
+   "BEE SHROOM": "Q_MUSH",
+   "SUPER CROWN": "Q_MUSH",
+   "CLOUD FLOWER": "Q_MUSH",
+   "SUPER FLOWER": "Q_MUSH",
+   "CARROT": "Q_MUSH",
+   "PENGUIN SUIT": "Q_MUSH",
+   "BOOMERANG FLOWER": "Q_MUSH",
+   "ROCK SHROOM": "Q_MUSH",
+   "FROG SUIT": "Q_MUSH",
+   "ICE FLOWER": "Q_MUSH",
+   "PYRE FLOWER": "Q_MUSH",
+   "BOMB SHROOM": "Q_MUSH",
+   "PROPELLER SHROOM": "Q_MUSH",
+   "SWOOPER SUIT": "Q_MUSH",
+   "KARATE SUIT": "Q_MUSH",
+   "TANOOKI SUIT": "Q_MUSH",
+   "SHELL SUIT": "Q_MUSH",
+   "ACORN": "Q_MUSH",
+   "NINJA SUIT": "Q_MUSH",
+   "HAMMER SUIT": "Q_MUSH",
+   "WALL JUMP SHROOM": "Q_MUSH",
+   "RED YOSHI": "Q_MUSH",
+   "GREEN YOSHI": "Q_MUSH",
+   "YELLOW YOSHI": "Q_MUSH",
+   "BLUE YOSHI": "Q_MUSH",
+   "JUGEMU SHOE": "Q_MUSH",
+   "KURIBO SHOE": "Q_MUSH",
+   "BABURU SHOE": "Q_MUSH",
+   "SPRING": "Q_COIN",
+   "SUPER SPRING": "Q_COIN",
+   "P-SWITCH": "Q_COIN",
+   "KEY": "Q_COIN",
+   "E-SWITCH": "Q_COIN",
+   "PROPELLER BLOCK": "Q_COIN"
+  },
+  "note": "A question block that flies about; here it stays put."
+ },
+ "YELLOW NOTE BLOCK": {
+  "cell": "NOTE",
+  "mods": {},
+  "note": "A modifier is what it holds; NOTE has no contents."
+ },
+ "YELLOW TOAD NPC": {
+  "cell": null,
+  "mods": {},
+  "note": "Talks (MESSAGE modifier)."
+ }
+}

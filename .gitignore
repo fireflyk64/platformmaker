@@ -1,3 +1,9 @@
 *.o
 main.gb
 main.sym
+nes/build/
+nes/tools/__pycache__/
+nes/web/game.nes
+nes/web/tables.json
+nes/web/level.js
+nes/web/skin.json
