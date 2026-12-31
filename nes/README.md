@@ -8,7 +8,7 @@ A side-scrolling platformer with a level editor built in, for the NES, in 6502 a
 - A level editor on the console. The level being made is kept in the cartridge's battery RAM, so it is
   there the next time the console is switched on.
 - Reads the level files of the PC editor in `~/dev/mario_editor` (`Level/*.json`), for the cells this
-  game has: `tools/level.js` converts both ways. The 41 levels in `levels/` are on the cartridge.
+  game has: `tools/level.js` converts both ways. The 39 levels in `levels/` are on the cartridge.
 - The look is PlatformerEd's (the noir PC game in `~/dev/mario_editor`): its ghost hero, its creatures, blocks
   and items, its tileset and its 30 backdrops, taken pixel for pixel from `reskin/art` and fitted to the
   console's colours (see "The pictures" below). The music is that project's too (`reskin/music/*.mml`).
