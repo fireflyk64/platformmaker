@@ -49,6 +49,7 @@ console imposes:
 
     make            # build/game.nes and build/skin.json   (needs cc65, python3 with Pillow, node)
     make test       # the tests
+    python3 tools/t_route.py    # plays the main game through with the pad alone, section by section (slow: tens of minutes)
     make clean
 
 `TOOLS` is where cc65 lives (default `~/dev/nes-tools`).
