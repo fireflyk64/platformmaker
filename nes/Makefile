@@ -38,7 +38,9 @@ test: all
 	$(PY) tools/t_chain.py
 	$(PY) tools/t_skin.py
 	$(NODE) tools/t_level.js
+sunny: all
+	$(PY) skins/sunny.py
 clean:
 	rm -rf build
 FORCE:
-.PHONY: all clean test FORCE
+.PHONY: all clean test sunny FORCE
