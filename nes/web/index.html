@@ -29,9 +29,10 @@
 
 <div id="panels">
 <section class="card" id="bring">
-  <h2>Bring a level</h2>
-  <p>Drop level files (<b>.json</b>) from the PC editor here, or pick them.</p>
-  <div id="drop"><label class="btn">Pick level files<input id="pick" type="file" accept=".json,application/json" multiple hidden></label><span>or drop them anywhere on the page</span></div>
+  <h2>Bring levels or graphics</h2>
+  <p>Drop level files (<b>.json</b>) from the PC editor or import graphics from Super Mario Bros. (Japan/USA .nes, Japan .fds) or Dark Luigi (.nes). Importing graphics restarts the console and keeps your levels.</p>
+  <div id="drop"><label class="btn">Pick files<input id="pick" type="file" accept=".nes,.fds,.json,application/json" multiple hidden></label><span>or drop them anywhere on the page</span></div>
+  <button id="resetGraphics" hidden>Restore original graphics</button>
   <ul id="dropped"></ul>
   <div class="row"><button id="toCart" disabled>Put on the cartridge</button><button id="clearDropped" hidden>Clear the list</button></div>
   <p id="bringNote" class="small" role="status"></p>

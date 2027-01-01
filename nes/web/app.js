@@ -211,6 +211,7 @@ for (const t of ["contextmenu", "selectstart", "dragstart", "gesturestart"]) $("
 // level banks are the ones between, exactly what L.packRom(files, 3, font, n) makes.
 const FIRST_LEVEL_BANK = 3;
 let tables = null;       // tables.json: what level.js needs
+let stock = null, graphicsRequest = 0;
 let original = null;     // game.nes as it was fetched
 let baseFiles = [];      // the levels it comes with
 let added = [];          // levels put on it here, newest first (kept in IndexedDB)
@@ -258,8 +259,34 @@ function withStartMark(section) {
   return s;
 }
 let dropped = [];        // { name, file, error, editorError } for each file brought, in the list
+async function changeGraphics(file) {
+  const id = ++graphicsRequest;
+  if (!emu) return bringNote("Wait for the game to start, then try again.", true);
+  try {
+    let next = stock;
+    if (file) {
+      bringNote("Reading graphics from " + file.name + "…");
+      const { reskin } = await import("./cartridge.js");
+      next = await reskin(file, stock, await (await fetchOk("skin.json")).json());
+    }
+    if (id !== graphicsRequest) return;
+    const current = next.slice();
+    const [start, end] = levelArea(next);
+    current.set(rom.subarray(start,end),start);
+    boot(current, sramNow());
+    original = next;
+    rom = current;
+    $("resetGraphics").hidden = !file;
+    bringNote(file ? "Using graphics from " + file.name + "." : "Restored the original graphics.");
+  } catch (err) {
+    if (id === graphicsRequest) bringNote(err.message, true);
+  }
+}
+$("resetGraphics").addEventListener("click", () => changeGraphics(null));
+
 async function bring(fileList) {
   for (const f of fileList) {
+    if (/\.(nes|fds)$/i.test(f.name)) { await changeGraphics(f); continue; }
     if (/\.(sav|srm)$/i.test(f.name)) { await loadSav(f); continue; }
     const entry = { name: f.name.replace(/\.json$/i, "").trim() || "LEVEL", file: null, error: "", editorError: "" };
     try {
@@ -441,7 +468,7 @@ const fetchOk = async (url) => { const r = await fetch(url, { cache: "no-cache" 
       fetchOk("tables.json").then((r) => r.json()),
       dbGet("added").catch(() => null),
       soundReady]);
-    tables = tabs; original = new Uint8Array(romBuf);
+    tables = tabs; stock = original = new Uint8Array(romBuf);
     if (original[0] !== 0x4E || original[1] !== 0x45 || original[2] !== 0x53 || levelBanks(original) < 1) throw new Error("game.nes is not the cartridge");
     baseFiles = L.unpackRom(original.subarray(...levelArea(original)), FIRST_LEVEL_BANK, tables.tiles.font);
     rom = original; banksUsed = buildRom([]).banks;
