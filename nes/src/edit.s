@@ -468,6 +468,11 @@ ed_hud_text:
     and #BTN_UP
     beq :+
     jsr ed_next_theme
+    jsr screen_off              ; the whole picture again: the new backdrop is laid out differently
+    jsr view_init
+    lda #1
+    sta ed_hud
+    jsr screen_start
 :   jsr ed_dir
     and #BTN_RIGHT
     beq :+
@@ -783,6 +788,9 @@ theme_tune:
     bcc :+
     inc p0+1
     cmp #55
+    bcc :+
+    inc p0+1
+    cmp #74
     bcc :+
     inc p0+1
 :   lda p0
