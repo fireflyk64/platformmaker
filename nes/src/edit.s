@@ -127,14 +127,17 @@ BRUSH_NAMES
 
 ; ------------------------------------------------------------------ the title menu
 title_texts:
-    .byte $20, $69, "PLATFORM MAKER", $FF
-    .byte $21, $08, "1 PLAYER GAME", $FF
-    .byte $21, $48, "2 PLAYER GAME", $FF
-    .byte $21, $88, "MAKE A LEVEL", $FF
-    .byte $21, $C8, "PLAY MY LEVEL", $FF
-    .byte $22, $42, "LEVEL", $FF
-    .byte $22, $A2, "LEFT AND RIGHT PICK THE LEVEL", $FF
-    .byte $22, $E2, "PAD 2 START: PLAYER 2 JOINS", $FF
+    .byte $20, $29, "PLATFORM MAKER", $FF
+    .byte $20, $88, "1 PLAYER GAME", $FF
+    .byte $20, $C8, "2 PLAYER GAME", $FF
+    .byte $21, $08, "MAKE A LEVEL", $FF
+    .byte $21, $48, "PLAY MY LEVEL", $FF
+    .byte $21, $A2, "LEVEL", $FF
+    .byte $21, $E8              ; (the small lines are pictures: tools/art.py, LABELS)
+    LABEL_PICK
+    .byte $FF, $22, $08
+    LABEL_JOIN
+    .byte $FF
     .byte 0
 ; the first theme's backdrop, its bottom 13 rows, over the whole menu screen (the screen is off)
 .proc title_backdrop
@@ -333,19 +336,16 @@ title_texts:
 @cursor:
     lda #'>'
 :   pha
-    lda menu_sel                ; rows 8, 10, 12, 14: address $2106 + sel * $40
+    lda menu_sel                ; rows 4, 6, 8, 10: address $2086 + sel * $40
     lsr
     ror
     ror
     and #$C0
     clc
-    adc #$06
+    adc #$86
     tay
-    lda menu_sel
-    lsr
-    lsr
-    clc
-    adc #$21
+    lda #$20
+    adc #0
     ldx #1
     jsr vq_begin
     pla
@@ -377,8 +377,8 @@ title_texts:
     lda p0+1
     adc #$A0
     sta p0+1
-    lda #$22
-    ldy #$48
+    lda #$21
+    ldy #$A8
     ldx #16
     jsr vq_begin
     ldy #0
@@ -394,7 +394,9 @@ title_texts:
 ; ------------------------------------------------------------------ the editor
 ed_hud_text:
     .byte $23, $80, "                                ", $FF
-    .byte $23, $A0, "     A PUT B RUB SEL PICK START", $FF
+    .byte $23, $A5
+    LABEL_KEYS
+    .byte $FF
 .proc edit_run
     jsr screen_off
     lda #$FF

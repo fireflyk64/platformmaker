@@ -129,13 +129,12 @@ try {
   check("the ROM's level banks: the new level first, then the ones it came with", inRom.count === baseCount + 1 && inRom.first === levelName.toUpperCase() && inRom.second === inRom.baseFirst
     && inRom.sections.length === want.sections.length && inRom.sections.every((s, i) => same(s, { ...want.sections[i], cells: [...want.sections[i].cells] })), { count: inRom.count, first: inRom.first, second: inRom.second });
   check("the console restarted on it: the menu counts one more level", (await ram("gstate")) === GS_TITLE && (await ram("nfiles")) === baseCount + 1, await ram("nfiles"));
-  // The title writes the picked level's name at tile row 18 from column 8.  Its letters are compared with the
-  // same letters elsewhere on the title: "LEFT AND RIGHT PICK THE LEVEL" (row 21 from column 2) and "PLATFORM MAKER" (row 3 from column 9).
-  const known = {}; const lines = [["LEFT AND RIGHT PICK THE LEVEL", 2, 21], ["PLATFORM MAKER", 9, 3], ["1 PLAYER GAME", 8, 8]];
-  for (const [text, col, row] of lines) for (let i = 0; i < text.length; i++) if (!(text[i] in known)) known[text[i]] = await glyph(col + i, row);
+  // The title writes the picked level's name at tile row 13 from column 8.  Its letters are compared with the font in the ROM.
+  const known = {}, romNow = Buffer.from(await page.evaluate(() => [...window.platformMaker.rom])), chr = 16 + romNow[4] * 16384;
+  [...tables.tiles.font].forEach((ch, i) => { let s = ""; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) s += romNow[chr + 16 * i + y] >> (7 - x) & 1 ? "#" : "."; known[ch] = s; });
   const shown = levelName.toUpperCase().slice(0, 16).padEnd(16, " ");
   let read = "", readable = true;
-  for (let i = 0; i < 16; i++) { const g = await glyph(8 + i, 18); const ch = Object.keys(known).find((k) => known[k] === g); read += ch || "?"; if (!(shown[i] in known)) readable = false; }
+  for (let i = 0; i < 16; i++) { const g = await glyph(8 + i, 13); const ch = Object.keys(known).find((k) => known[k] === g); read += ch || "?"; if (!(shown[i] in known)) readable = false; }
   check("the title lists the new level by name", readable ? read === shown : read.trim().length === shown.trim().length, { onScreen: read.trim(), expected: shown.trim(), allLettersKnown: readable });
   await page.screenshot({ path: path.join(shots, "2-title-with-level.png") });
   await tap("Enter");

@@ -38,8 +38,8 @@ def meadow(w, h, seed, hills=True, low=224):
     return s
 def classic(w, h):                                                      # low hills: the title's menu is written over this one
     s = meadow(w, h, 1, False); b = s.h
-    for x, t in ((60, 104), (210, 84), (350, 110), (470, 88)): s.hill(x, b - t, 62, 1)
-    for x, t in ((130, 64), (290, 74), (430, 60)): s.hill(x, b - t, 56, 2, None, 1)
+    for x, t in ((60, 64), (210, 52), (350, 67), (470, 56)): s.hill(x, b - t, 62, 1)
+    for x, t in ((130, 44), (290, 50), (430, 40)): s.hill(x, b - t, 56, 2, None, 1)
     return s
 def hills(w, h):
     s = meadow(w, h, 2)

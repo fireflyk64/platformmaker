@@ -155,6 +155,23 @@ BLANK8 = [[0] * 8 for _ in range(8)]
 # ---------------------------------------------------------------- the status bar's page
 fontpage = Page(128)
 for ch in FONT_ORDER: fontpage.add(glyph(ch), dedupe=False)
+# Lines that never change are drawn here in a narrow font, 7 high and mostly 3 wide, and cut into tiles: twice as many
+# letters to a line as the 8 x 8 letters give.  Rows of a letter from the top, by spaces.
+NARROW = {
+ 'A': "010 101 101 111 101 101 101", 'B': "110 101 101 110 101 101 110", 'C': "011 100 100 100 100 100 011", 'D': "110 101 101 101 101 101 110",
+ 'E': "111 100 100 110 100 100 111", 'F': "111 100 100 110 100 100 100", 'G': "011 100 100 101 101 101 011", 'H': "101 101 101 111 101 101 101",
+ 'I': "111 010 010 010 010 010 111", 'J': "001 001 001 001 101 101 010", 'K': "101 101 110 100 110 101 101", 'L': "100 100 100 100 100 100 111",
+ 'M': "10001 11011 10101 10101 10001 10001 10001", 'N': "1001 1101 1101 1011 1011 1001 1001", 'O': "010 101 101 101 101 101 010", 'P': "110 101 101 110 100 100 100",
+ 'R': "110 101 101 110 101 101 101", 'S': "011 100 100 010 001 001 110", 'T': "111 010 010 010 010 010 010", 'U': "101 101 101 101 101 101 111",
+ 'V': "101 101 101 101 101 010 010", 'W': "10001 10001 10001 10101 10101 11011 10001", 'X': "101 101 010 010 010 101 101", 'Y': "101 101 101 010 010 010 010",
+ '2': "110 001 001 010 100 100 111", ':': "0 0 1 0 1 0 0", '+': "000 000 010 111 010 000 000", ' ': "00 00 00 00 00 00 00"}
+LABELS = {"PICK": "LEFT AND RIGHT PICK THE LEVEL", "JOIN": "PAD 2 START: PLAYER 2 JOINS", "KEYS": "A PUT  B RUB  SEL BRUSH  SEL+UP BACKDROP  START TRY"}
+def label(text):
+    rows = [[0] + sum(([3 * int(v) for v in NARROW[ch].split()[y]] + [0] for ch in text), []) for y in range(7)]
+    w = -(-len(rows[0]) // 8) * 8; rows = [[0] * w] + [r + [0] * (w - len(r)) for r in rows]
+    assert w <= 25 * 8, "%s: %d tiles wide, 25 fit beside the brush" % (text, w // 8)
+    return [fontpage.add([r[x:x + 8] for r in rows]) for x in range(0, w, 8)]
+label_tiles = {k: label(t) for k, t in LABELS.items()}
 
 # ---------------------------------------------------------------- what the bundled levels use
 tm0 = json.load(open(os.path.join(HERE, "tilemap.json"))); om0 = json.load(open(os.path.join(HERE, "objmap.json")))
@@ -578,6 +595,7 @@ for code, name, c, a, gfx in CELLS:
 inc += "EDPAL_N = %d\nNTHEMES = %d\n" % (len(EDPAL), len(THEMES))
 inc += "CHR_BRUSH = %d\n" % CHR_BRUSH
 inc += "CHR_FONT = %d\nCHR_CELLS = %d\nCHR_HERO_S = %d\nCHR_HERO_B = %d\nCHR_EN = %d\nBANK_BACKDROP = %d\n" % (CHR_FONT, CHR_CELLS, CHR_HERO_S, CHR_HERO_B, CHR_EN, BD_BANK0)
+for k, t in label_tiles.items(): inc += ".macro LABEL_%s\n    .byte %s\n.endmacro\n" % (k, ",".join("$%02X" % v for v in t))
 inc += ".macro CELL_TABLES\n" + table("cell_class", cls) + table("cell_arg", arg) + table("cell_tl", tl) + table("cell_tr", tr) + table("cell_bl", bl) + table("cell_br", br) + table("cell_pal", pal)
 inc += table("cell_bd", isbd)
 inc += table("editor_palette", [BYNAME[n] for n in EDPAL]) + ".endmacro\n"
@@ -610,7 +628,7 @@ json.dump(dict(cells=[dict(code=c, name=n, cls=k) for c, n, k, a, g in CELLS], s
           open(os.path.join(OUT, "tiles.json"), "w"), indent=0)
 
 # what a re-skinning tool needs to know about the pictures (tools/mkskin.py adds where each table is in the ROM)
-json.dump(dict(font=FONT_ORDER, ncell=N, cells={n: c for c, n, *_r in CELLS}, cell_tiles=CELL_TILES, ext_tiles=EXT_TILES,
+json.dump(dict(font=FONT_ORDER, labels={LABELS[k]: t for k, t in label_tiles.items()}, ncell=N, cells={n: c for c, n, *_r in CELLS}, cell_tiles=CELL_TILES, ext_tiles=EXT_TILES,
                nframes=len(frames), frames=frame_no, small={n: en_no(t) for n, t in small_tiles.items()},
                hero_frames=PLAYER_FRAMES, creature_tiles=[en_no(i) for i in range(en.size)],
                themes=[dict(name=n, w=b["W"], h=b["H"], bank=r["bank"], addr=r["hi"] << 8, chr_page=r["chr"])

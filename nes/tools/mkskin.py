@@ -44,7 +44,7 @@ out = dict(
     format=1,
     rom=dict(size=len(rom), sha1=hashlib.sha1(rom).hexdigest()),
     nes_rgb=art["nes_rgb"],
-    font=dict(chars=art["font"], offset=chr0),
+    font=dict(chars=art["font"], offset=chr0, labels=art["labels"]),
     cells=dict(
         names=art["cells"], count=art["ncell"],
         tables={k: at("cell_" + k) for k in ("tl", "tr", "bl", "br", "pal", "bd")},

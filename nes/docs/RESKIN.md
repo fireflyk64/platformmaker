@@ -101,7 +101,8 @@ that show the same picture now change together: setting `BRICK` changes every br
 and setting `Q_COIN` every question block. `palette` is the background palette, 1 to 3 (0 is the backdrop's
 tones). A cell that only stands for a creature (`GOOMBA`, `START`) has no picture to set.
 
-**Letters** (`font.chars`): the digits, the capitals and `- . ! * : ? / >`.
+**Letters** (`font.chars`): the digits, the capitals and `- . ! * : ? / >`. The small lines on the title and in
+the editor are ready-made pictures, not letters: `font.labels` lists each line's tiles in the same page.
 
 **Backdrops** are the picture behind a level, one per theme, in three tones and the ground colour. Give the
 whole picture, `16 * w` by `16 * h` pixels. It may hold at most 96 different 8 x 8 tiles and 256 different
