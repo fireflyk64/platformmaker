@@ -3,7 +3,8 @@ cell the player has stood in, goes back to one near the front, tries a few rando
 whatever new ground that reaches.  Slower to write down than tools/t_bot.py but it gets past the places that need
 timing (plants, hammer throwers, fire bars).  A section it gets through is passable; one it gives up on is not
 proved either way.
-    python3 tools/t_route.py [section names or numbers, comma separated; default all] [frames per section]"""
+    python3 tools/t_route.py [section names or numbers, comma separated; default all] [frames per section]
+ROM=build/sunny.nes in the environment: that cartridge's levels (full path)."""
 import sys, os, json, subprocess, random, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from t_play import *
@@ -12,7 +13,8 @@ js = r'''
 const L=require("./level.js"),fs=require("fs"),p=require("path"),rd=f=>JSON.parse(fs.readFileSync(f));
 const b=p.join("..","build");
 const t={tiles:rd(b+"/tiles.json"),tilemap:rd(b+"/tilemap.json"),objmap:rd(b+"/objmap.json"),collision:rd("tile_collision.json")};
-const f=L.fromJSON(rd(p.join("..","levels","THE LONG NIGHT.json")),t,"X");const N={};for(const c of t.tiles.cells)N[c.code]=c.name;
+const B=new Uint8Array(fs.readFileSync(process.env.ROM||p.join(b,"game.nes"))),A=16+3*8192;
+const J=L.fromJSON(rd(p.join("..","levels","THE LONG NIGHT.json")),t,"X");const f=L.unpackRom(B.subarray(A,A+L.LEVEL_BANKS*8192),3,t.tiles.font).find(x=>x.sections.length===J.sections.length);f.sections.forEach((s,i)=>s.name=J.sections[i].name);const N={};for(const c of t.tiles.cells)N[c.code]=c.name;
 console.log(JSON.stringify(f.sections.map(s=>{const sp=[];for(let x=0;x<s.w;x++)for(let y=0;y<s.h;y++){const n=N[s.cells[x*s.h+y]];if(n==="AXE"||n==="POLE_TOP")sp.push([n,x,y]);}
 return {name:s.name,w:s.w,h:s.h,warps:s.warps,special:sp,water:s.flags&1};})));'''
 secs = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True, cwd=here).stdout)
@@ -25,7 +27,7 @@ names = {s["name"]: i for i, s in enumerate(secs)}
 want = [names[v] if v in names else int(v) for v in sys.argv[1].split(",") if v] if len(sys.argv) > 1 and sys.argv[1] != "all" else road
 budget = int(sys.argv[2]) if len(sys.argv) > 2 else 150000
 random.seed(int(os.environ.get("SEED", "1")))
-g = G(); g.n.keep_video = False
+g = G(os.environ.get("ROM")); g.n.keep_video = False
 g.run(n=40); g.run(START, 2); g.run(n=60)
 def way_on(sec):
     s = secs[sec]

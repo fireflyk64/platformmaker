@@ -5,8 +5,8 @@ from PIL import Image
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "shots")
 os.makedirs(out, exist_ok=True)
 class G:
-    def __init__(s):
-        s.n = Nes(rom()); s.lb = labels(); s.m = s.n.mem; s.shots = []
+    def __init__(s, path=None):
+        s.n = Nes(rom(path) if path else rom()); s.lb = labels(); s.m = s.n.mem; s.shots = []
     def r(s, name, i=0): return s.m[s.lb[name] + i]
     def r16(s, name): return s.r(name) | s.r(name, 1) << 8
     def pos(s, i=0): return (s.r('a_xl', i) | s.r('a_xh', i) << 8, s.r('a_yl', i) | s.r('a_yh', i) << 8)

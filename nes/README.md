@@ -49,8 +49,9 @@ console imposes:
 
     make            # build/game.nes and build/skin.json   (needs cc65, python3 with Pillow, node)
     make test       # the tests
-    make sunny      # build/sunny.nes: the same game in the Sunny skin (skins/; also needs numpy, scipy)
+    make sunny      # build/sunny.nes: the Sunny cartridge: its own look and tunes, and more creatures (skins/; also needs numpy, scipy)
     python3 tools/t_route.py    # plays the main game through with the pad alone, section by section (slow: tens of minutes)
+    ROM=$PWD/build/sunny.nes python3 tools/t_route.py    # the same for Sunny's harder levels
     make clean
 
 `TOOLS` is where cc65 lives (default `~/dev/nes-tools`).
@@ -79,7 +80,7 @@ console imposes:
 | `art/noir/` | the copies of the PC game's pictures the build uses (`gen/` sprites, `gen_bg/` tileset and backdrops) |
 | `tools/level.js`, `tools/mklevels.js` | level conversion, and packing `levels/` into the ROM's level banks |
 | `tools/tilemap.json`, `tools/objmap.json` | which of our cells each tile and object of the PC editor becomes (`tools/mapgen/` made them) |
-| `skins/` | the Sunny skin, a bright daytime look drawn by program: `cast.py` (Pip the fox and the yellow and purple critters), `world.py` (blocks), `sky.py` (30 backdrops), `tunes.py` (14 tunes); picture in `docs/img/sunny.png` |
+| `skins/` | the Sunny skin, a bright daytime look drawn by program: `cast.py` (Pip the fox and the yellow and purple critters), `world.py` (blocks), `sky.py` (30 backdrops), `tunes.py` (14 tunes), `critters.js` (300 more creatures that patrol the ground, put into the levels as the cartridge is made; `levels/` stays as it is); picture in `docs/img/sunny.png` |
 | `tools/mkskin.py`, `tools/skin.py`, `tools/skin.ts`, `examples/` | re-skinning: `build/skin.json` says where every picture, colour, tune and sound effect is in the ROM; the two libraries write new ones in (`docs/RESKIN.md`) |
 | `tools/emu.py`, `tools/t_*.py` | tests: the game run headless in Mesen's libretro core |
 

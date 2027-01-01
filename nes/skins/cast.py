@@ -83,8 +83,17 @@ def snail(step, flip_colours=False, wing=0):                           # the she
     p.dots(1, (13, 21), (13, 22), (14, 25), (13, 25), (11, 14), (14, 14))
     if wing: w = Pic(16, 32); w.ell(4, 15.5 if wing == 1 else 18, 3.4, 2.6 if wing == 1 else 1.8, 3); w.outline(); p.on(w)
     return p.rows()
+def noirs(s, name):
+    """a creature as the noir cartridge has it: 0 clear, 1 dark, 2 brown, 3 white (read before its room is given away)"""
+    w, h = s.sprite_size(name); a = np.zeros((h, w), int); sp = s.m["sprites"]
+    for c, lv, b in s._blocks(name):
+        for k, q in enumerate(("tl", "tr", "bl", "br")):
+            d = s.rom[s._spr(s.rom[s._table("sprites", q, b)]):][:16]; x, y = 16 * c + 8 * (k % 2), h - 16 * (lv + 1) + 8 * (k // 2); a[y:y + 8, x:x + 8] = [[(d[j] >> (7 - i) & 1) | (d[8 + j] >> (7 - i) & 1) << 1 for i in range(8)] for j in range(8)]
+    return a
 def shell():
-    p = Pic(16, 16); p.ell(8, 9, 6.2, 6); p.outline(); spiral(p, 8, 9, 6.2, 2, 1); p.dots(3, (5, 4), (6, 4), (4, 5), (4, 6)); return p.rows()
+    p = Pic(16, 16); t = np.arange(12) * np.pi / 6                       # curled up, spines out: the hedgehog's and the snail's
+    for a in t: p.tri((8 + 7.6 * np.cos(a), 8.5 + 7.2 * np.sin(a)), (8 + 5 * np.cos(a + .3), 8.5 + 5 * np.sin(a + .3)), (8 + 5 * np.cos(a - .3), 8.5 + 5 * np.sin(a - .3)))
+    p.ell(8, 8.5, 5.4, 5.4); p.outline(); spiral(p, 8, 8.5, 5.0, 2, 1); p.dots(3, (5, 4), (6, 4), (4, 5), (4, 6)); return p.rows()
 def prickle(step):                                                     # spikes all round: do not jump on it
     p = Pic(16, 16)
     for x in (1, 5, 9, 13): p.tri((x - 1, 9), (x + 1, 2 + (x in (1, 13)) * 3), (x + 3, 9), 3)
@@ -165,7 +174,7 @@ Y, V, O, G = 2, 3, 0, 1               # the sprite palettes: yellow, violet, Pip
 PALETTES = {O: [0x0F, 0x27, 0x30], G: [0x0F, 0x2A, 0x30], Y: [0x0F, 0x28, 0x30], V: [0x0F, 0x14, 0x28]}
 SPRITES = {
     "GOOMBA1": (gumdrop(0), V), "GOOMBA2": (gumdrop(1), V), "GOOMBA_FLAT": (gum_flat(), V), "WING1": (winged(0), V), "WING2": (winged(1), V),
-    "KOOPA1": (snail(0), V), "KOOPA2": (snail(1), V), "SHELL": (shell(), V), "KOOPAR1": (snail(0, True), Y), "KOOPAR2": (snail(1, True), Y),
+    "KOOPA1": (snail(0), V), "KOOPA2": (snail(1), V), "SHELL": (shell(), V), 
     "PKOOPA1": (snail(0, False, 1), V), "PKOOPA2": (snail(0, False, 2), V), "SPINY1": (prickle(0), Y), "SPINY2": (prickle(1), Y), "BUZZY1": (crab(0), V), "BUZZY2": (crab(1), V),
     "PIRANHA1": (nibbler(False), Y), "PIRANHA2": (nibbler(True), Y), "CHEEP1": (fish(0), Y), "CHEEP2": (fish(1), Y), "BLOOPER1": (jelly(0), V), "BLOOPER2": (jelly(1), V),
     "BULLET": (bee(), Y), "PODOBOO": (ember(), O), "BRO1": (mole(False), V), "BRO2": (mole(True), V), "LAKITU": (pilot(), Y), "THWOMP": (bell(), Y), "BOO": (wisp(), V), "BOSS1": (king(), V),
@@ -179,6 +188,7 @@ def apply(s):
     for n, p in PALETTES.items(): s.set_sprite_palette(n, p)
     s.set_hero_colours(0, [0x0F, 0x15], fire=True); s.set_hero_colours(1, [0x0F, 0x1C], fire=True)
     for f in ("STAND", "WALK1", "WALK2", "JUMP", "HURT", "DUCK"): s.set_hero(f, fox(f, True), fox(f, False))
+    hogs = {n: (noirs(s, n), V) for n in ("KOOPAR1", "KOOPAR2")}                                # noir's hedgehog, in the sun: purple spines, a yellow face
     for n in SPRITES: w, h = s.sprite_size(n); s.set_sprite(n, [[0] * w] * h)                # room first
-    for n, (pic, pal) in SPRITES.items(): s.set_sprite(n, pic, pal)
+    for n, (pic, pal) in {**SPRITES, **hogs}.items(): s.set_sprite(n, pic, pal)
     for n, (pic, pal) in SMALL.items(): s.set_small(n, pic, pal)

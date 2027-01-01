@@ -39,6 +39,7 @@ test: all
 	$(PY) tools/t_skin.py
 	$(NODE) tools/t_level.js
 sunny: all
+	rm -f build/sunny.nes
 	$(PY) skins/sunny.py
 clean:
 	rm -rf build

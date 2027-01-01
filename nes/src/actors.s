@@ -1136,16 +1136,18 @@ column:
 ; ================================================================== handlers (X = cur = slot)
 
 ; walkers: goomba, koopas, buzzy, spiny
+walk_back:                      ; by type (1..8): does it turn round at an edge?  (a skin may set others: skins/critters.js)
+    .byte 0, 0, 0, 1, 0, 0, 0, 0, 0
 .proc h_walker
     jsr a_physics
     lda phys
     and #2
     beq :+
     jsr a_turn
-:   lda a_type,x
-    cmp #T_KOOPA_RED
-    bne @touch
-    lda phys                    ; red ones do not walk off edges
+:   ldy a_type,x
+    lda walk_back,y
+    beq @touch
+    lda phys                    ; these do not walk off edges: they go back and forth
     lsr
     bcc @touch
     lda #0
