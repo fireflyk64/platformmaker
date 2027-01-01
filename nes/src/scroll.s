@@ -539,6 +539,26 @@
     rts
 .endproc
 
+; A = what is left at cell (gx, gy) when what was there goes (a coin, a brick, a creature setting out): in a room
+; with its dark wall (WINDOW) filled in, seen by the cell above, that wall; else nothing, and the backdrop shows
+.proc bare_cell
+    lda gy
+    beq @air
+    sec
+    sbc #1
+    jsr win_row
+    lda gx
+    and #31
+    tay
+    lda (wp),y
+    cmp #C_WINDOW
+    beq @out
+@air:
+    lda #C_AIR
+@out:
+    rts
+.endproc
+
 ; make cell (gx, gy) A: in the window, in the log and on the screen
 .proc set_cell
     pha

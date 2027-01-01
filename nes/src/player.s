@@ -832,7 +832,7 @@ FALL_MAX = $0480
     rts
 @coin:
     jsr point_cell
-    lda #C_AIR
+    jsr bare_cell
     jsr set_cell
     jmp add_coin
 @kill:
@@ -908,7 +908,7 @@ FALL_MAX = $0480
     sta snd_sfx_req
     rts
 @break:
-    lda #C_AIR
+    jsr bare_cell
     jsr set_cell
     lda #SFX_BREAK
     sta snd_sfx_req

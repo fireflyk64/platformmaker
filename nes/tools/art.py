@@ -175,12 +175,18 @@ label_tiles = {k: label(t) for k, t in LABELS.items()}
 
 # ---------------------------------------------------------------- what the bundled levels use
 tm0 = json.load(open(os.path.join(HERE, "tilemap.json"))); om0 = json.load(open(os.path.join(HERE, "objmap.json")))
-use = Counter()
-for f in sorted(glob.glob(os.path.join(LEVELS, "*.json"))):
-    for sec in json.load(open(f)).values():
-        if isinstance(sec, dict):
-            for k in ("TILES", "TILES_BG"):
-                for v in sec.get(k, {}).values(): use[v] += 1
+# How often the levels use each picture of the tileset: the terrain cells, and with them the numbers a saved level is
+# made of, go by it.  So the counts are kept in a file, and a level more or less in levels/ changes no cell;
+# LEVELS_DIR=... counts afresh (and may give every terrain cell another number).
+USE_FILE = os.path.join(HERE, "terrain_use.json")
+if "LEVELS_DIR" in os.environ or not os.path.exists(USE_FILE):
+    use = Counter()
+    for f in sorted(glob.glob(os.path.join(LEVELS, "*.json"))):
+        for sec in json.load(open(f)).values():
+            if isinstance(sec, dict):
+                for k in ("TILES", "TILES_BG"):
+                    for v in sec.get(k, {}).values(): use[v] += 1
+else: use = Counter(json.load(open(USE_FILE)))
 TILESET = src("gen_bg/bg_tiles.png")
 def skey(s): c, r = s.split(","); return (int(r), int(c))
 def slot_im(slot):
@@ -288,6 +294,19 @@ for n in scenery_pic:                                            # scenery that 
     if n in pic: continue
     d, m = nearest(scenery_pic[n][:2], "AIR", None)
     if m and d <= 70: pic[n] = pic[m]; cell_tiles[n] = cell_tiles[m]; cell_pal[n] = cell_pal[m]
+# a hanging pipe's mouth is the standing one's, turned over.  It is drawn over the tiles its own picture had, when all
+# the others have theirs: no cell gets another code or picture by it
+MOUTH = [("PIPE_BL", "PIPE_TL"), ("PIPE_BR", "PIPE_TR")]
+room = sorted({t for n, _ in MOUTH for t in cell_tiles[n]} - {t for n, q in cell_tiles.items() if n not in ("PIPE_BL", "PIPE_BR") for t in q} - {0})
+kept = [i for i in range(len(cellpage.tiles)) if i not in room]
+for n, m in MOUTH:
+    pic[n] = (pic[m][0], pic[m][1][::-1]); cell_pal[n] = pic[m][0]; cell_tiles[n] = []
+    for g in map(flat, quarters(pic[n][1])):
+        d, t = min((sum(a != b for a, b in zip(g, cellpage.tiles[k])), k) for k in kept)
+        if d > NEAR:
+            if not room: raise SystemExit("art.py: no tile for the hanging pipe's mouth (nearest differs in %d pixels)" % d)
+            t = room.pop(0); cellpage.tiles[t] = g; kept.append(t)
+        cell_tiles[n].append(t)
 print("level cells: %d pictures of the game's own, %d terrain cells; %d of %d tiles (%d before terrain and scenery); %d codes left; scenery without a picture: %s"
       % (len([c for c in T.CELLS if c[1] in pic]), len(own), len(cellpage.tiles), cellpage.size, base_tiles, len(FREE), " ".join(sorted(n for n in SCENERY if n not in pic)) or "none"))
 covered = sum(use[s] for s in use if s in own or s in taken or (s in tm and tm0.get(s) == tm[s] and differ(fitted[s], pic[tm[s]]) <= 6 if s in fitted and tm.get(s) in pic else False))
@@ -542,6 +561,7 @@ for t, b in enumerate(bd):
     put(CHR_BD + 2 * t, allcells[CELL_TILES * 16:] + b"".join(chr_bytes(tl) for tl in b["tiles"]))
 
 # ---------------------------------------------------------------- the editor's brushes
+cell_tiles["WINDOW"] = [0] * 4; cell_pal["WINDOW"] = 0          # a plain dark wall (the backdrop's ground colour): fills rooms that are not to show the backdrop
 EDPAL = list(T.EDITOR_PALETTE)
 terrain_brushes = sorted(own, key=lambda s: -use[s])[:14]
 at = EDPAL.index("GROUND") + 1
@@ -557,7 +577,7 @@ BRUSH_LABEL = dict(Q_COIN="? COIN", Q_MUSH="? MUSHROOM", Q_FLOWER="? FLOWER", Q_
                    CHEEP="FISH", BLOOPER="SQUID", BULLET="BULLETS", PODOBOO="LAVA BALL", FIREBAR_CW="FIRE BAR", FIREBAR_CCW="FIRE BAR BACK",
                    HAMMER_BRO="THROWER", PLATFORM_H="LIFT SIDEWAYS", PLATFORM_V="LIFT UP DOWN", PLATFORM_FALL="LIFT FALLING", BOO="GHOST",
                    THWOMP="CRUSHER", MUSHROOM="MUSHROOM", ONEUP="1UP", CASTLE="CASTLE BLOCK", STONE="HARD BLOCK", NOTE="BOUNCE BLOCK")
-BRUSH_LABEL["BRICK_BLUE"] = "BLUE BRICK"
+BRUSH_LABEL["BRICK_BLUE"] = "BLUE BRICK"; BRUSH_LABEL["WINDOW"] = "DARK WALL"
 for i, s in enumerate(terrain_brushes): BRUSH_LABEL[own[s]] = "TERRAIN %d" % (i + 1)
 
 # the editor shows the brush's picture in its status line, where the cells' page is not: a page of the brushes'

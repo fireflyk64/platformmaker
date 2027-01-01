@@ -494,12 +494,14 @@ MAXFALL = 4
     jsr a_spawn_cell
     bcs @out
     sty d7
+    jsr bare_cell
+    pha
     lda gy
     jsr win_row
     lda gx
     and #31
     tay
-    lda #C_AIR
+    pla
     sta (wp),y
     jsr ml_add                  ; (keeps d6, d7; returns X = the entry)
     txa
