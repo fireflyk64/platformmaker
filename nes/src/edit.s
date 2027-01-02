@@ -1038,6 +1038,8 @@ theme_tune:
     sta spr_attr
     lda t_frame,x
     bne @pic
+    cpx #T_GOOMBA               ; (his picture is number 0; for the others 0 means none)
+    beq @pic
     lda #EF_BULLET
     cpx #T_BULLET
     beq @pic
@@ -1274,11 +1276,9 @@ theme_tune:
     lda #8
     sta ed_an
     jmp ed_autolink
-@pole:
+@pole:                          ; down to whatever is below (ed_set does the rows under the window)
     lda #C_POLE_TOP
     jsr ed_set
-    lda #11
-    sta t7
 :   inc16 gy
     jsr ed_inwin
     bcs :+
@@ -1287,8 +1287,7 @@ theme_tune:
     bne :+
     lda #C_POLE
     jsr ed_set
-    dec t7
-    bne :-
+    jmp :-
 :   rts
 @start:                         ; only one: the old mark goes
     mov16 gx, lvl_sx
@@ -1819,6 +1818,22 @@ link_exit:   .byte 1, 1, 2, 2, 0, 0, 0, 0, 5, 5       ; how one comes out when i
     ldx gy
     lda ed_cell
     sta ecol,x
+    cmp #C_POLE
+    bne @poled
+    lda win_top                 ; a pole on the window's last row goes on down through the air under it
+    clc
+    adc #15
+    cmp gy
+    bne @poled
+:   inx
+    cpx lvl_h
+    bcs @poled
+    lda ecol,x
+    bne @poled
+    lda #C_POLE
+    sta ecol,x
+    bne :-
+@poled:
     ; ---- encode: enc = [n] tokens [n]
     ldx lvl_h
 :   dex

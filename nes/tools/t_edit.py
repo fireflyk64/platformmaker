@@ -1,4 +1,4 @@
-import sys, os, json
+import sys, os, json, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from t_play import *
 g = G()
@@ -12,6 +12,19 @@ def brush(name):
         tap(RIGHT, hold=SELECT)
     else: raise SystemExit("brush never reached " + name)
     g.run(n=3)
+def pole(up):
+    """a pole put high up reaches the ground, also where that is under the rows the editor has loaded"""
+    g.run(n=30); tap(DOWN, 2); tap(START); g.run(n=40); tap(RIGHT, 9)
+    brush('POLE_TOP'); tap(UP, up); g.run(n=20); x, y = g.r16('ed_x'), g.r16('ed_y'); top = g.r16('win_top'); tap(A); g.run(n=10)
+    names = {c['code']: c['name'] for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "tiles.json")))['cells']}
+    b = [g.n.mem[0x6800 + i] for i in range(0x1800)][16:]; p = 12 + 11 * b[11]
+    for i in range(x): p += b[p] + 2
+    col = []
+    for q in b[p + 1:p + 1 + b[p]]: col += [col[-1]] * (q - 0xBF) if q >= 0xC0 else [q]
+    col = [names[c] for c in col]; ground = next(i for i, c in enumerate(col) if c.startswith('GROUND'))
+    ok = col[y] == 'POLE_TOP' and ground > y + 1 and set(col[y + 1:ground]) == {'POLE'}
+    print('pole from row', y, 'to the ground at', ground, 'loaded from', top, 'ok' if ok else ('BAD', col)); sys.exit(not ok)
+if __name__ == "__main__" and len(sys.argv) > 1: pole(int(sys.argv[1]))
 if __name__ == "__main__":
     g.run(n=30); g.shot('title')
     tap(DOWN, 2); tap(START); g.run(n=40)
@@ -28,3 +41,5 @@ if __name__ == "__main__":
     g.run(RIGHT, 120); g.shot(); print(g.info())
     tap(START); tap(SELECT); g.run(n=60); g.shot('edback'); print('gstate', g.r('gstate'))
     g.sheet('edit2', 2)
+    for up in (4, 11, 20):
+        if subprocess.run([sys.executable, __file__, str(up)]).returncode: sys.exit(1)
