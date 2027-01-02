@@ -14,7 +14,10 @@ pair = pair and g.r('lvl_nwarp') == 2 and g.r('ed_link') == 0
 brush('GOOMBA'); tap(LEFT, 4); tap(DOWN, 1); tap(A)             # something after the links were made (columns moved)
 g.run(n=5); g.shot()
 tap(START); g.run(n=60); print(g.info())
-g.fly(8 * 16 + 8, 22 * 16); g.run(n=15); g.shot(); g.run(DOWN, 70); g.run(n=40)
+g.fly(8 * 16 + 8, 22 * 16); g.run(n=15); g.shot(); states = []
+for i in range(110): g.run(DOWN if i < 70 else 0, 1); states += [g.r('a_state')] if states[-1:] != [g.r('a_state')] else []
+animated = [v for v in states if v != 1] == [4, 6] and states[-1] == 1   # into the pipe, out of the other, and his again
+print('states on the way', states)
 print('after pipe 1, down still held', g.info()); g.shot()
 there = abs(g.pos()[0] - (22 * 16 + 8)) < 4 and g.pos()[1] == 22 * 16
 g.run(DOWN, 70); g.run(n=40)
@@ -32,6 +35,6 @@ tap(START); g.run(n=60)
 g.fly(8 * 16 + 8, 22 * 16); g.run(n=15); g.run(DOWN, 70); g.run(n=40)
 print('after re-linking pipe 1', g.info(), 'warps', g.r('lvl_nwarp'))
 moved = abs(g.pos()[0] - (13 * 16 + 8)) < 12 and g.r('lvl_nwarp') == 2
-print("pair", pair, "there", there, "back", back, "moved", moved)
-print("LINK", "ok" if pair and there and back and moved else "FAIL")
+print("pair", pair, "there", there, "back", back, "moved", moved, "animated", animated)
+print("LINK", "ok" if pair and there and back and moved and animated else "FAIL")
 g.sheet('link', 3)

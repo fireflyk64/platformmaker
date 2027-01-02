@@ -41,7 +41,7 @@ def carry(sec):
         g.run(n=1)
         if g.r('cur_sec') != sec: break
     g.run(n=40)
-alive = lambda: g.r('a_state') in (1, 4, 5)
+alive = lambda: g.r('a_state') in (1, 4, 5, 6)
 def play(sec):
     s = secs[sec]; pole = [v for v in s["special"] if v[0] == "POLE_TOP"]
     w = None if pole else way_on(sec)

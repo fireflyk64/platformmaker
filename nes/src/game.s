@@ -318,6 +318,8 @@ hud_text:
 ; w_sec, w_x, w_y, w_exit.  Everybody who has joined is put there, alive.
 .proc enter
     jsr screen_off
+    lda #0
+    sta w_side
     lda w_sec
     cmp cur_sec
     beq @same
@@ -391,14 +393,47 @@ hud_text:
     mov16 gy, w_y
     lda w_exit
     cmp #EXIT_START
-    beq @placed
-    cmp #2                      ; dropping in from above
-    beq @placed
+    bne :+
+@stay:
+    jmp @placed
+:   cmp #2                      ; dropping in from above
+    beq @stay
     cmp #5                      ; a door: stand in its lower cell
     bne @search
     inc16 gy
     jmp @replace
 @search:
+    lda w_exit                  ; into a pipe on its side: stand before its mouth, if there is room
+    bne @dig
+    jsr get_cell
+    cmp #C_HPIPE_LT
+    beq @left
+    cmp #C_HPIPE_RT
+    bne @dig
+    inc16 gx
+    inc16 gy
+    jsr cell_solid
+    lda #3
+    bcc @beside
+    dec16 gx
+    jmp @back
+@left:
+    lda gx
+    ora gx+1
+    beq @dig
+    dec16 gx
+    inc16 gy
+    jsr cell_solid
+    lda #2
+    bcc @beside
+    inc16 gx
+@back:
+    dec16 gy
+    jmp @dig
+@beside:
+    sta w_side
+    jmp @replace
+@dig:
     lda #12                     ; up out of the pipe or the ground until there is room
     sta t7
 :   jsr get_cell
@@ -412,6 +447,8 @@ hud_text:
     dec t7
     bne :-
 @replace:
+    mov16 w_x, gx
+    mov16 w_y, gy
     jsr @place
     ldx #NA-1                   ; forget what the first look woke up
     lda #0
@@ -424,6 +461,7 @@ hud_text:
     jsr @snap
     jsr view_init
 @placed:
+    jsr emerge
     jsr hud_numbers
     jmp screen_start
 
@@ -529,6 +567,135 @@ hud_text:
 :   rts
 .endproc
 
+; carry set: cell (gx, gy) is solid
+.proc cell_solid
+    jsr get_cell
+    tay
+    lda cell_class,y
+    tay
+    lda cls_flag,y
+    lsr
+    rts
+.endproc
+; the players have been put in cell (w_x, w_y).  If that is at a pipe's mouth they come out of it: PS_EMERGE
+.proc emerge
+    mov16 gx, w_x
+    mov16 gy, w_y
+    lda w_side
+    bne @side
+    lda w_exit
+    cmp #2
+    beq @above
+    bcc @on
+@no0:
+    rts
+@on:
+    inc16 gy                    ; on a pipe that stands
+    jsr @pipe
+    bcs @no0
+    lda #0
+    beq @mid
+@above:                         ; under one that hangs
+    lda gy
+    beq @no0
+    dec16 gy
+    jsr @pipe
+    bcs @no0
+    inc16 gy
+    lda #1
+@mid:
+    sta warp_t
+    jsr @edges
+    lda t7                      ; the middle of the pipe is half a cell right of its left half, left of its right half
+    lsr
+    bcs :+
+    lda warp_c
+    ora #8
+    sta warp_c
+    bne @go
+:   lda warp_c
+    sec
+    sbc #8
+    sta warp_c
+    bcs @go
+    dec warp_c+1
+    jmp @go
+@side:
+    sta warp_t
+    cmp #2
+    bne :+
+    inc16 gx                    ; (its mouth is at his right)
+:   jsr @edges
+    mov16 warp_e, warp_c
+@go:
+    lda #SFX_PIPE
+    sta snd_sfx_req
+    ldx #1
+@p: lda a_type,x
+    beq @next
+    lda a_state,x
+    cmp #PS_ALIVE
+    bne @next
+    lda #PS_EMERGE
+    sta a_state,x
+    lda #32
+    sta a_timer,x
+    lda warp_t
+    cmp #2
+    bcs @face
+    lda warp_c
+    sta a_xl,x
+    lda warp_c+1
+    sta a_xh,x
+    lda warp_t
+    beq @next
+    lda p_pow,x                 ; hanging: the big one's head has to come out too
+    beq @next
+    txa
+    pha
+    inc16 gy
+    jsr cell_solid
+    dec16 gy
+    pla
+    tax
+    bcs @next
+    lda a_yl,x
+    adc #16
+    sta a_yl,x
+    bcc @next
+    inc a_yh,x
+    bcs @next
+@face:
+    bne @next
+    lda #$40
+    sta a_dir,x
+@next:
+    dex
+    bpl @p
+    rts
+@pipe:                          ; carry clear: cell (gx, gy) is a pipe's; t7 = its code
+    jsr get_cell
+    sta t7
+    cmp #C_PIPE_TL
+    bcc @notp
+    cmp #C_PIPE_BR+1
+    rts
+@notp:
+    sec
+    rts
+@edges:                         ; warp_e = gy * 16, warp_c = gx * 16
+    mov16 warp_c, gx
+    mov16 warp_e, gy
+    ldy #4
+:   asl warp_c
+    rol warp_c+1
+    asl warp_e
+    rol warp_e+1
+    dey
+    bne :-
+    rts
+.endproc
+
 ; spawner entries of the change log made by a look around are dropped (the cells are spawners again)
 .proc ml_clear_spawns
     ldx ml_count
@@ -602,6 +769,8 @@ hud_text:
     cmp #PS_ALIVE
     beq :+
     cmp #PS_WARP
+    beq :+
+    cmp #PS_EMERGE
     beq :+
     cmp #PS_GOAL
     bne @n

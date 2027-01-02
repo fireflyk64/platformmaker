@@ -6,6 +6,7 @@ PS_DYING = 2
 PS_DEAD  = 3
 PS_WARP  = 4
 PS_GOAL  = 5
+PS_EMERGE = 6                   ; coming out of a pipe
 
 WALK_MAX = $0180
 RUN_MAX  = $0280
@@ -65,7 +66,11 @@ FALL_MAX = $0480
     beq @warp
     cmp #PS_GOAL
     beq @goal
+    cmp #PS_EMERGE
+    beq @emerge
     rts
+@emerge:
+    jmp emerge_step
 @dying:
     lda a_vyl,x
     clc
@@ -1186,6 +1191,58 @@ hero_cols:
     .byte $11, $31, $13, $32    ; player 1: blue; violet
     .byte $1B, $3B, $1C, $3C    ; player 2: green; teal
 
+.proc emerge_step               ; coming out of a pipe: he stands where he will be; only the picture comes sliding out, a_timer steps to go
+    dec a_timer,x
+    bne :+
+    lda #PS_ALIVE
+    sta a_state,x
+    jmp player_draw
+:   lda a_timer,x
+    sta t0
+    lda warp_t
+    cmp #2
+    bcs @short
+    lda p_pow,x                 ; the big one has twice as far to come
+    bne :+
+@short:
+    lsr t0
+:   lda warp_t
+    lsr
+    tay                         ; 0 up or down, 1 sideways
+    lda t0
+    bcs @minus
+    cpy #0
+    bne :+
+    adc dyl
+    sta dyl
+    bcc @drawn
+    inc dyh
+    bcs @drawn
+:   adc dxl
+    sta dxl
+    bcc @drawn
+    inc dxh
+    bcs @drawn
+@minus:
+    cpy #0
+    bne :+
+    lda dyl
+    sec
+    sbc t0
+    sta dyl
+    bcs @drawn
+    dec dyh
+    jmp @drawn
+:   lda dxl
+    sec
+    sbc t0
+    sta dxl
+    bcs @drawn
+    dec dxh
+@drawn:
+    jmp player_draw
+.endproc
+
 ; ---- which pose.  The hero's pictures (PF_..) and their order are tools/skin.py's HERO_FRAMES; a skin need not have
 ; them all: hero_pic says which picture is shown for each pose (the small hero's, then the big one's), hero_n how
 ; many steps his walk, run and swimming stroke have.  None of this changes how he moves.
@@ -1257,9 +1314,11 @@ SWIM_T  = 8
 @got0:
     rts
 @alive:
+    cmp #PS_EMERGE
+    beq :+
     cmp #PS_WARP
     bne @own
-    ldy #PF_STAND               ; into a pipe: upright, or walking if it lies on its side
+:   ldy #PF_STAND               ; into a pipe: upright, or walking if it lies on its side
     lda warp_t
     and #2
     beq @got
@@ -1378,8 +1437,11 @@ SWIM_T  = 8
 @out:
     rts
 :   lda a_state,x
+    cmp #PS_EMERGE
+    beq @in
     cmp #PS_WARP
     bne :+
+@in:
     lda warp_t
     cmp #4
     bcs :+

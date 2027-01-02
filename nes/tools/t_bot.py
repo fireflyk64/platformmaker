@@ -43,7 +43,7 @@ def carry_to(sec):
             if g.r('cur_sec') != cur: break
         g.run(n=40); cur = g.r('cur_sec')
 if first: carry_to(first)
-alive = lambda: g.r('a_state') in (1, 4, 5)        # playing, in a pipe or door, at the goal
+alive = lambda: g.r('a_state') in (1, 4, 5, 6)     # playing, in a pipe or door, at the goal, coming out of a pipe
 BEST = [0]; START = [None]
 def play(sec):
     """-> (frames used, True if the way on was taken)"""

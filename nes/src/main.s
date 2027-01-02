@@ -67,6 +67,7 @@ p_grow:   .res 2        ; ... and of growing
 p_slide:  .res 2        ; sliding down the goal pole
 warp_e:   .res 2        ; the pipe being gone into: where its mouth is (y, or x if it lies on its side),
 warp_c:   .res 2        ; x of a player in the middle of it
+w_side:   .res 1        ; coming out of a pipe on its side: 2 to the left, 3 to the right, else 0
 flag_on:  .res 1        ; a goal pole has been seen: its flag's place and, once the goal is reached, the foot of the pole
 flag_x:   .res 2
 flag_y:   .res 2
