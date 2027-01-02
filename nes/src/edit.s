@@ -395,7 +395,9 @@ title_texts:
 ed_hud_text:
     .byte $23, $80, "                                ", $FF
     .byte $23, $A5
+keys_text:
     LABEL_KEYS
+KEYS_N = * - keys_text
     .byte $FF
 .proc edit_run
     jsr screen_off
@@ -413,6 +415,11 @@ ed_hud_text:
     sta spawn_on
     sta ed_link
     sta snd_pause
+    sta ed_tap
+    sta ed_hold
+    sta ed_keys
+    sta ed_offer
+    sta ed_say
     lda #$FF
     sta snd_song_req            ; quiet while making
     jsr clear_nt
@@ -451,14 +458,34 @@ ed_hud_text:
     jsr read_pads
     lda #0
     sta ed_rep                  ; set when the cursor may put and rub out this frame
-    ; ---- SELECT held: left and right step through the brushes
+    ; ---- SELECT let go with nothing else pressed: the next of the brushes one needs most
     lda pad
     and #BTN_SELECT
-    beq @move
+    bne @select
+    sta ed_hold
+    lda ed_tap
+    beq :+
+    lda #0
+    sta ed_tap
+    jsr ed_quick
+:   jmp @move
+    ; ---- SELECT held: up and down step through all the brushes, right is the next backdrop, left the next tune
+@select:
     lda pad_new
     and #BTN_SELECT
     beq :+
-    jsr @nextbrush
+    sta ed_tap
+    lda #14                     ; a direction already held does not count at once
+    sta ed_rep+1
+:   lda ed_hold
+    cmp #HOLD_KEYS
+    bcs :+
+    inc ed_hold
+:   lda pad_new
+    and #$0F|BTN_A|BTN_B|BTN_START
+    beq :+
+    lda #0
+    sta ed_tap
 :   lda pad_new
     and #BTN_START
     beq :+
@@ -466,7 +493,11 @@ ed_hud_text:
     sta gstate
     rts
 :   lda pad_new
-    and #BTN_UP
+    and #BTN_LEFT
+    beq :+
+    jsr ed_next_tune
+:   lda pad_new
+    and #BTN_RIGHT
     beq :+
     jsr ed_next_theme
     jsr screen_off              ; the whole picture again: the new backdrop is laid out differently
@@ -475,20 +506,33 @@ ed_hud_text:
     sta ed_hud
     jsr screen_start
 :   jsr ed_dir
-    and #BTN_RIGHT
-    beq :+
-    jsr @nextbrush
-:   lda t0
-    and #BTN_LEFT
-    beq @scroll
-    dec ed_brush
-    bpl :+
-    lda #EDPAL_N-1
-    sta ed_brush
-:   inc ed_hud
+    lda t0
+    and #BTN_UP|BTN_DOWN
+    beq @scroll0
+    ldx #0
+    stx ed_tap
+    ldx ed_brush
+    and #BTN_DOWN
+    beq @up
+    inx
+    cpx #EDPAL_N
+    bcc @step
+    ldx #0
+    beq @step
+@up:
+    dex
+    bpl @step
+    ldx #EDPAL_N-1
+@step:
+    jsr ed_take
+@scroll0:
     jmp @scroll
 @move:
     inc ed_rep
+    lda pad
+    beq :+
+    jsr ed_quiet                ; back to work: the tune being tried stops, the brush's name is shown again
+:
     jsr ed_dir
     sta t0
     and #BTN_RIGHT
@@ -543,20 +587,193 @@ ed_hud_text:
 @draw:
     jsr ed_sprites
     jsr ed_hud_update
+    jsr ed_keys_update
     jsr wait_frame
     jmp @loop
-@nextbrush:
-    inc ed_brush
-    lda ed_brush
-    cmp #EDPAL_N
-    bcc :+
-    lda #0
-    sta ed_brush
-:   inc ed_hud
+.endproc
+HOLD_KEYS = 12                  ; frames SELECT is held before the status line says what goes with it
+
+; brush X from now on
+.proc ed_take
+    stx ed_brush
+    jsr ed_quiet
+    lda #1
+    sta ed_hud
     lda #SFX_CURSOR
     sta snd_sfx_req
     rts
 .endproc
+
+; the status line names the brush again, and a tune being tried stops
+.proc ed_quiet
+    lda ed_say
+    beq @out
+    cmp #SAY_TUNE
+    bne :+
+    lda #SONG_STOP
+    sta snd_song_req
+:   lda #0
+    sta ed_say
+    lda #1
+    sta ed_hud
+@out:
+    rts
+.endproc
+SAY_TUNE = 1
+SAY_THEME = 2
+
+; the next of quick_brushes, enough of them to make a whole level: START first, while the level has none
+.proc ed_quick
+    ldx #QUICK_N-1
+    lda ed_brush
+:   cmp quick_brushes,x
+    beq :+
+    dex
+    bpl :-
+:   inx                         ; (none of them: the first)
+    cpx #QUICK_N
+    bcc :+
+    ldx #0
+:   stx ed_q
+    lda ed_offer                ; START out of turn, once
+    beq :+
+    cpx #0
+    bne @take
+:   jsr ed_has_start
+    ldx ed_q
+    bcs @has
+    ldx #0
+    lda #1
+    sta ed_offer
+    bne @take
+@has:
+    cpx #0
+    bne @take
+    inx
+@take:
+    lda quick_brushes,x
+    tax
+    jmp ed_take
+.endproc
+
+; carry set: the START mark is in the level (in the stored column where the level begins)
+.proc ed_has_start
+    lda #<(SAVE_LEVEL+12)
+    sta p0
+    lda #>(SAVE_LEVEL+12)
+    sta p0+1
+    ldx lvl_nwarp
+    beq @cols
+:   lda #11
+    jsr @add
+    dex
+    bne :-
+@cols:
+    mov16 t0, lvl_sx
+@col:
+    lda t0
+    ora t1
+    beq @here
+    ldy #0
+    lda (p0),y
+    clc
+    adc #2
+    bcc :+
+    inc p0+1
+    clc
+:   jsr @add
+    lda t0
+    bne :+
+    dec t1
+:   dec t0
+    jmp @col
+@here:
+    ldy #0
+    lda (p0),y
+    tay
+    beq @no
+:   lda (p0),y
+    cmp #C_START
+    beq @yes
+    dey
+    bne :-
+@no:
+    clc
+@yes:                           ; (equal: carry set)
+    rts
+@add:
+    clc
+    adc p0
+    sta p0
+    bcc :+
+    inc p0+1
+:   rts
+.endproc
+
+; the level's next tune, played while it is being chosen
+.proc ed_next_tune
+    inc lvl_music
+    ldx lvl_music
+    cpx #NUM_LEVEL_MUSIC
+    bcc :+
+    ldx #0
+    stx lvl_music
+:   jsr tune_again
+    bcs ed_next_tune
+    ldx lvl_music
+    stx SAVE_LEVEL+5
+    lda tune_songs,x
+    sta snd_song_req
+    lda #SAY_TUNE
+    sta ed_say
+    sta ed_hud
+    rts
+.endproc
+
+; carry set: tune lvl_music sounds the same as one before it (a skin may use one tune under many names)
+.segment "CODE"
+tune_songs:
+    LEVEL_SONGS
+.proc tune_again
+    lda r6_cur
+    pha
+    lda #BANK_SOUND
+    jsr set_r6
+    ldx lvl_music
+    ldy tune_songs,x
+    cpy #SONG_STOP
+    beq @new
+    lda snd_song_bank-1,y
+    sta t0
+    lda snd_song_lo-1,y
+    sta t1
+    lda snd_song_hi-1,y
+    sta t2
+@look:
+    dex
+    bmi @new
+    ldy tune_songs,x
+    lda snd_song_bank-1,y
+    cmp t0
+    bne @look
+    lda snd_song_lo-1,y
+    cmp t1
+    bne @look
+    lda snd_song_hi-1,y
+    cmp t2
+    bne @look
+    ldy #1
+    bne @back
+@new:
+    ldy #0
+@back:
+    pla
+    jsr set_r6
+    cpy #1
+    rts
+.endproc
+.segment "EDIT"
+
 ; A (and t0) = the directions that count this frame: new presses, and repeats when held
 .proc ed_dir
     lda pad_new
@@ -741,6 +958,13 @@ theme_tune:
 .endproc
 
 .proc ed_next_theme
+    jsr ed_quiet
+    lda #SAY_THEME
+    sta ed_say
+    ldx lvl_theme               ; a tune that is not the backdrop's was chosen for the level: it stays
+    lda theme_tune,x
+    eor lvl_music
+    sta t3
     inc lvl_theme
     lda lvl_theme
     cmp #NTHEMES
@@ -749,9 +973,12 @@ theme_tune:
 :   sta lvl_theme
     sta SAVE_LEVEL+4
     tax
+    lda t3
+    bne :+
     lda theme_tune,x
     sta SAVE_LEVEL+5            ; and a tune to go with it
     sta lvl_music
+:
     lda #0
     sta lvl_flags
     lda lvl_theme
@@ -781,36 +1008,38 @@ theme_tune:
     ldy #$85
     ldx #14
     jsr vq_begin
-    lda ed_brush                ; * 14
-    asl
-    sta t0
-    asl
-    asl
-    asl
-    sec
-    sbc t0
-    sta p0
-    lda #0
-    sta p0+1
+    ldy ed_say                  ; the brush's name, or the tune's or backdrop's just chosen
     lda ed_brush
-    cmp #19                     ; 19 * 14 = 266: the high bit
-    bcc :+
-    inc p0+1
-    cmp #37
-    bcc :+
-    inc p0+1
-    cmp #55
-    bcc :+
-    inc p0+1
-    cmp #74
-    bcc :+
-    inc p0+1
-:   lda p0
+    dey
+    bmi :+
+    lda lvl_music
+    dey
+    bmi :+
+    lda lvl_theme
+:   sta t0                      ; * 14
+    lda #0
+    sta t1
+    sta p0
+    sta p0+1
+    ldy #3                      ; 2 + 4 + 8
+:   asl t0
+    rol t1
+    lda p0
     clc
-    adc #<brush_names
+    adc t0
     sta p0
     lda p0+1
-    adc #>brush_names
+    adc t1
+    sta p0+1
+    dey
+    bne :-
+    ldy ed_say
+    lda p0
+    clc
+    adc @names_lo,y
+    sta p0
+    lda p0+1
+    adc @names_hi,y
     sta p0+1
     ldy #0
 :   lda (p0),y
@@ -860,6 +1089,8 @@ theme_tune:
     sta vq,x
 @out:
     rts
+@names_lo: .byte <brush_names, <tune_names, <theme_names
+@names_hi: .byte >brush_names, >tune_names, >theme_names
 @num:                           ; t0/t1 as four digits at vq,x
     ldy #0
 @th:
@@ -913,6 +1144,47 @@ theme_tune:
     sta vq+2,x
     rts
 .endproc
+
+; the reminder of the buttons: another one while SELECT is held
+.proc ed_keys_update
+    ldy #0
+    lda ed_hold
+    cmp #HOLD_KEYS
+    bcc :+
+    iny
+:   cpy ed_keys
+    beq @out
+    lda vq_len
+    cmp #VQ_SOFT
+    bcs @out
+    sty ed_keys
+    lda #$23
+    ldy #$A5
+    ldx #KEYS_N
+    jsr vq_begin
+    ldy #0
+    lda ed_keys
+    bne @held
+:   lda keys_text,y
+    sta vq,x
+    inx
+    iny
+    cpy #KEYS_N
+    bne :-
+@out:
+    rts
+@held:
+:   lda held_text,y
+    sta vq,x
+    inx
+    iny
+    cpy #KEYS_N
+    bne :-
+    rts
+.endproc
+held_text:
+    LABEL_HELD
+.assert * - held_text = KEYS_N, error, "the two reminders are equally long"
 
 ; ------------------------------------------------------------------ sprites: the cursor, and the cells that have no picture
 .proc ed_sprites

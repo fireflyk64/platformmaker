@@ -35,8 +35,10 @@ the cursor nears an edge.
 
 - **A** puts the brush on the cell under the cursor. Hold A and move to draw a row.
 - **B** rubs the cell out.
-- **SELECT** takes the next brush. Hold SELECT and press **left** or **right** to step back and forward
-  through them; there are 88, listed at the end of this page.
+- **SELECT** takes the next of the brushes you need most: `START` (until the level has one), `GROUND`, `BRICK`,
+  `WALKER`, `TURTLE`, `PIPE UP` and `GOAL POLE`. They are enough for a whole level.
+- Hold SELECT and press **down** or **up** to step forward and back through all the brushes; there are 88, listed
+  at the end of this page. While you hold SELECT the reminder at the top says what goes with it.
 
 Step to `BRICK`, move the cursor four cells above the ground and put one down; then `? MUSHROOM` beside it and
 another `BRICK`. A `? COIN` four cells higher gives the player something to jump for.
@@ -56,9 +58,9 @@ Three cells is a comfortable pit: it can be jumped at a walk.
 
 ## 4. Add creatures and something to climb
 
-The creature brushes are near the end of the list (hold SELECT and press left from `GROUND` to get there
-quickly: the list wraps round). Put a `WALKER` and a `TURTLE` on the ground, then build a stair with
-`HARD BLOCK`.
+`WALKER` and `TURTLE` come up with SELECT alone. The other creatures are near the end of the full list (hold
+SELECT and press up from `GROUND` to get there quickly: the list wraps round). Put a `WALKER` and a `TURTLE` on
+the ground, then build a stair with `HARD BLOCK`.
 
 ![Creatures and a stair](img/05_creatures.png)
 
@@ -99,9 +101,12 @@ kinder to play together.
 
 ## 7. Change the backdrop
 
-Hold **SELECT** and press **up** for the next backdrop. There are 30, from the city to caves, castles, snow,
+Hold **SELECT** and press **right** for the next backdrop. There are 30, from the city to caves, castles, snow,
 desert and storm; each brings its own colours and its own tune. `UNDERWATER` also puts the whole level under
 water: A swims.
+
+Hold SELECT and press **left** for another tune. It plays while you choose and stops when you go on building; the
+last choice is `NONE`. A tune you chose stays when you change the backdrop.
 
 ![The same level with the castle backdrop](img/09_backdrop.png)
 
@@ -151,7 +156,7 @@ Design to these and a level stays fair. Heights and widths are in cells.
 
 ## The brushes
 
-In the order SELECT steps through them.
+In the order SELECT with down steps through them.
 
 | Brushes | What they are |
 |---|---|

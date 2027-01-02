@@ -128,7 +128,7 @@ CELLS = [
 ]
 BYNAME = {c[1]: c[0] for c in CELLS}
 
-# the editor's palette, in the order SELECT steps through it
+# the editor's palette, in the order SELECT with up and down steps through it
 EDITOR_PALETTE = ["GROUND", "STONE", "BRICK", "Q_COIN", "Q_MUSH", "Q_FLOWER", "Q_STAR", "Q_1UP", "Q_MULTI", "Q_VINE",
                   "BRICK_MULTI", "BRICK_STAR", "BRICK_1UP", "HID_COIN", "HID_1UP", "COIN", "SEMI", "CLOUD", "BRIDGE",
                   "SPIKE", "LAVA_TOP", "NOTE", "ICE", "SPRING", "VINE", "PIPE_TL", "HPIPE_LT", "PIPE_BL", "DOOR_TOP", "LINK",
@@ -137,3 +137,6 @@ EDITOR_PALETTE = ["GROUND", "STONE", "BRICK", "Q_COIN", "Q_MUSH", "Q_FLOWER", "Q
                   "START", "GOOMBA", "KOOPA", "KOOPA_RED", "PARAGOOMBA", "PARAKOOPA", "PARAKOOPA_RED", "BUZZY", "SPINY",
                   "PIRANHA", "CHEEP", "BLOOPER", "BULLET", "PODOBOO", "FIREBAR_CW", "FIREBAR_CCW", "HAMMER_BRO",
                   "PLATFORM_H", "PLATFORM_V", "PLATFORM_FALL", "BOSS", "THWOMP", "BOO", "MUSHROOM", "ONEUP"]
+
+# the ones SELECT alone steps through: enough for a whole level.  START comes up only while the level has none
+QUICK_PALETTE = ["START", "GROUND", "BRICK", "GOOMBA", "KOOPA", "PIPE_TL", "POLE_TOP"]

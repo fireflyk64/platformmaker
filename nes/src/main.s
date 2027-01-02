@@ -72,3 +72,9 @@ flag_on:  .res 1        ; a goal pole has been seen: its flag's place and, once 
 flag_x:   .res 2
 flag_y:   .res 2
 flag_end: .res 2
+ed_tap:   .res 1        ; SELECT is down and nothing else has been pressed with it
+ed_hold:  .res 1        ; frames it has been held
+ed_keys:  .res 1        ; 1 = the status line shows what goes with SELECT
+ed_offer: .res 1        ; START has been offered out of turn
+ed_say:   .res 1        ; whose name the status line shows: 0 the brush, 1 the tune, 2 the backdrop
+ed_q:     .res 1

@@ -19,7 +19,7 @@ file used is copied to art/noir/, which is what is read when that folder is not 
 are; only colours are fitted to the console's palettes (three colours and the backdrop colour per 16x16 cell,
 three per sprite).  Where the console has fewer tiles than the art needs, near-identical 8x8 tiles are shared.
 """
-import glob, hashlib, json, os, pickle, shutil, sys
+import glob, hashlib, json, os, pickle, re, shutil, sys
 from collections import Counter
 import numpy as np
 from PIL import Image
@@ -165,13 +165,16 @@ NARROW = {
  'R': "110 101 101 110 101 101 101", 'S': "011 100 100 010 001 001 110", 'T': "111 010 010 010 010 010 010", 'U': "101 101 101 101 101 101 111",
  'V': "101 101 101 101 101 010 010", 'W': "10001 10001 10001 10101 10101 11011 10001", 'X': "101 101 010 010 010 101 101", 'Y': "101 101 101 010 010 010 010",
  '2': "110 001 001 010 100 100 111", ':': "0 0 1 0 1 0 0", '+': "000 000 010 111 010 000 000", ' ': "00 00 00 00 00 00 00"}
-LABELS = {"PICK": "LEFT AND RIGHT PICK THE LEVEL", "JOIN": "PAD 2 START: PLAYER 2 JOINS", "KEYS": "A PUT  B RUB  SEL BRUSH  SEL+UP BACKDROP  START TRY"}
+LABELS = {"PICK": "LEFT AND RIGHT PICK THE LEVEL", "JOIN": "PAD 2 START: PLAYER 2 JOINS", "KEYS": "A PUT  B RUB  SEL TILE  HOLD SEL: MORE  START TRY",
+          "HELD": "UP DOWN ALL TILES  LEFT TUNE  RIGHT SCENE"}
 def label(text):
     rows = [[0] + sum(([3 * int(v) for v in NARROW[ch].split()[y]] + [0] for ch in text), []) for y in range(7)]
     w = -(-len(rows[0]) // 8) * 8; rows = [[0] * w] + [r + [0] * (w - len(r)) for r in rows]
     assert w <= 25 * 8, "%s: %d tiles wide, 25 fit beside the brush" % (text, w // 8)
     return [fontpage.add([r[x:x + 8] for r in rows]) for x in range(0, w, 8)]
 label_tiles = {k: label(t) for k, t in LABELS.items()}
+keys_n = max(len(label_tiles[k]) for k in ("KEYS", "HELD"))             # one is written over the other
+for k in ("KEYS", "HELD"): label_tiles[k] += [0] * (keys_n - len(label_tiles[k]))
 
 # ---------------------------------------------------------------- what the bundled levels use
 tm0 = json.load(open(os.path.join(HERE, "tilemap.json"))); om0 = json.load(open(os.path.join(HERE, "objmap.json")))
@@ -608,6 +611,9 @@ BRUSH_LABEL = dict(Q_COIN="? COIN", Q_MUSH="? MUSHROOM", Q_FLOWER="? FLOWER", Q_
                    CHEEP="FISH", BLOOPER="SQUID", BULLET="BULLETS", PODOBOO="LAVA BALL", FIREBAR_CW="FIRE BAR", FIREBAR_CCW="FIRE BAR BACK",
                    HAMMER_BRO="THROWER", PLATFORM_H="LIFT SIDEWAYS", PLATFORM_V="LIFT UP DOWN", PLATFORM_FALL="LIFT FALLING", BOO="GHOST",
                    THWOMP="CRUSHER", MUSHROOM="MUSHROOM", ONEUP="1UP", CASTLE="CASTLE BLOCK", STONE="HARD BLOCK", NOTE="BOUNCE BLOCK")
+# the tunes' names in the editor, by a level's music number (tools/level.js MUSIC_NAMES): nine letters fit
+MUSIC_NAMES = re.findall(r'"([^"]+)"', re.search(r"const MUSIC_NAMES = \[(.*?)\]", open(os.path.join(HERE, "level.js")).read(), re.S)[1])
+TUNE_LABEL = {"SUBCON": "DREAM", "SUBCON CAVE": "DREAMCAVE", "SUBCON BOSS": "NIGHTMARE", "YOSHI": "MARSH", "CHOCO": "MIRE", "HAMMER BATTLE": "BRAWL", "FINAL BOSS": "LAST BOSS", "NO MUSIC": "NONE"}
 BRUSH_LABEL["BRICK_BLUE"] = "BLUE BRICK"; BRUSH_LABEL["WINDOW"] = "DARK WALL"
 for i, s in enumerate(terrain_brushes): BRUSH_LABEL[own[s]] = "TERRAIN %d" % (i + 1)
 
@@ -649,13 +655,16 @@ for code, name, c, a, gfx in CELLS:
     if name in cell_tiles:
         tl[code], tr[code], bl[code], br[code] = cell_tiles[name]; pal[code] = cell_pal[name]; isbd[code] = 0
 inc += "EDPAL_N = %d\nNTHEMES = %d\n" % (len(EDPAL), len(THEMES))
-inc += "CHR_BRUSH = %d\n" % CHR_BRUSH
+inc += "CHR_BRUSH = %d\nQUICK_N = %d\n" % (CHR_BRUSH, len(T.QUICK_PALETTE))
 inc += "CHR_FONT = %d\nCHR_CELLS = %d\nCHR_HERO_S = %d\nCHR_HERO_B = %d\nCHR_EN = %d\nBANK_BACKDROP = %d\n" % (CHR_FONT, CHR_CELLS, CHR_HERO_S, CHR_HERO_B, CHR_EN, BD_BANK0)
 for k, t in label_tiles.items(): inc += ".macro LABEL_%s\n    .byte %s\n.endmacro\n" % (k, ",".join("$%02X" % v for v in t))
 inc += ".macro CELL_TABLES\n" + table("cell_class", cls) + table("cell_arg", arg) + table("cell_tl", tl) + table("cell_tr", tr) + table("cell_bl", bl) + table("cell_br", br) + table("cell_pal", pal)
 inc += table("cell_bd", isbd)
 inc += table("editor_palette", [BYNAME[n] for n in EDPAL]) + ".endmacro\n"
 inc += ".macro BRUSH_NAMES\n" + table("brush_names", [FONT_ORDER.index(ch) for n in EDPAL for ch in BRUSH_LABEL.get(n, n.replace("_", " ")).ljust(14)[:14]], 14)
+names14 = lambda name, l: table(name, [FONT_ORDER.index(ch) for n in l for ch in n.ljust(14)[:14]], 14)
+inc += names14("theme_names", [n for n, _ in THEMES]) + names14("tune_names", ["TUNE " + TUNE_LABEL.get(n, n) for n in MUSIC_NAMES])
+inc += table("quick_brushes", [EDPAL.index(n) for n in T.QUICK_PALETTE])
 for k, nm in enumerate(("tl", "tr", "bl", "br", "pal")): inc += table("brush_" + nm, [r[k] for r in brush_rec])
 inc += ".endmacro\n"
 inc += ".macro THEME_TABLES\n"

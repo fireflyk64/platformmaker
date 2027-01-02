@@ -65,7 +65,7 @@ console imposes:
 | Title | up/down choose, left/right pick the level, A or START go |
 | Play | d-pad move, A jump (swim under water), B run / throw fire, down on a pipe or up at a door to go in, START pause, then SELECT leaves the level |
 | Player 2 | START on pad 2 joins a game in progress |
-| Editor | d-pad moves the cursor; A puts the brush, B rubs out; SELECT next brush (hold it and press left/right to step); SELECT+up next backdrop (there are 30); pipes and doors pair up as they are put down: the first waits (a mark shows on it), the next is joined to it both ways, and rubbing one out removes its way in; the LINK brush is only for something else (A on a pipe or door, then A where it should lead instead); START tries the level (pause, then SELECT comes back); SELECT+START back to the title |
+| Editor | d-pad moves the cursor; A puts the brush, B rubs out; SELECT next of the seven brushes a level needs most (START while there is none, ground, brick, walker, turtle, pipe, goal pole: `QUICK_PALETTE` in `tools/tiles.py`); SELECT+up/down all the brushes; SELECT+right next backdrop (there are 30), which brings its tune; SELECT+left next tune (one chosen so stays when the backdrop changes); pipes and doors pair up as they are put down: the first waits (a mark shows on it), the next is joined to it both ways, and rubbing one out removes its way in; the LINK brush is only for something else (A on a pipe or door, then A where it should lead instead); START tries the level (pause, then SELECT comes back); SELECT+START back to the title |
 
 ## How it is made
 
