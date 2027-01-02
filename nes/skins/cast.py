@@ -41,26 +41,57 @@ def fox_face(p, x, y, hurt=False):
     if hurt: p.dots(1, (x + 4, y + 5), (x + 6, y + 5), (x + 5, y + 6), (x + 4, y + 7), (x + 6, y + 7), (x + 8, y + 5), (x + 10, y + 5), (x + 9, y + 6), (x + 8, y + 7), (x + 10, y + 7))
     else: p.box(x + 5, y + 5, x + 6, y + 8, 1); p.box(x + 9, y + 5, x + 10, y + 7, 1)
     return p
+def limb(p, a, b, r=1.1, v=2):                                         # a round-ended stroke from a to b
+    (x0, y0), (x1, y1) = a, b; dx, dy = x1 - x0, y1 - y0; t = np.clip(((p.x - x0) * dx + (p.y - y0) * dy) / max(dx * dx + dy * dy, 1e-6), 0, 1)
+    return p.put(np.hypot(p.x - x0 - t * dx, p.y - y0 - t * dy) <= r, v)
+# pose: (lean, lift of the body, far foot, near foot, far hand, near hand, tail tip); feet and hands in pixels from the
+# middle of the soles / the shoulder, y up
+FOX = {
+    "STAND": (0, 0, (-2, 0), (2, 0), (-3, -6), (3, -6), (-7, 9)), "IDLE": (0, -1, (-2, 0), (2, 0), (-3, -6), (3, -6), (-7, 11)),
+    "WALK1": (0, 0, (-5, 1), (5, 0), (4, -4), (-4, -5), (-7, 8)), "WALK2": (0, 1, (-4, 3), (1, 0), (2, -6), (-1, -6), (-7, 10)),
+    "WALK3": (0, 0, (5, 0), (-5, 1), (-4, -5), (4, -4), (-7, 11)), "WALK4": (0, 1, (1, 0), (4, 3), (-1, -6), (3, -5), (-7, 9)),
+    "RUN1": (1, 0, (-6, 3), (6, 1), (5, -2), (-5, -4), (-7, 13)), "RUN2": (1, 1, (-5, 5), (1, 0), (3, -4), (-3, -5), (-7, 14)),
+    "RUN3": (1, 0, (6, 1), (-6, 3), (-5, -4), (5, -2), (-7, 13)), "RUN4": (1, 1, (1, 0), (-4, 5), (-3, -5), (3, -4), (-7, 14)),
+    "JUMP": (0, 2, (-5, 2), (4, 5), (-4, -5), (5, 4), (-7, 6)), "FALL": (0, 2, (-4, 3), (5, 2), (-5, 2), (5, 2), (-7, 16)),
+    "SKID": (-1, -1, (2, 0), (6, 1), (4, -3), (5, -1), (-7, 14)), "THROW": (1, 0, (-4, 0), (4, 0), (-3, -5), (6, -1), (-7, 10)),
+    "CLIMB1": (0, 1, (-1, 5), (3, 1), (4, 5), (5, 0), (-7, 7)), "CLIMB2": (0, 1, (3, 1), (-1, 5), (5, 0), (4, 5), (-7, 9)),
+    "SWIM1": (1, 2, (-6, 4), (-3, 2), (6, 1), (6, 0), (-7, 12)), "SWIM2": (1, 2, (-3, 2), (-6, 4), (4, 3), (1, -6), (-7, 10)),
+    "SWIM3": (1, 2, (-6, 2), (-4, 5), (-3, -5), (-4, -4), (-7, 8)), "SWIM4": (1, 2, (-4, 4), (-5, 2), (2, -5), (5, -3), (-7, 10)),
+    "HURT": (0, 1, (-5, 2), (5, 2), (-5, 4), (5, 4), (-7, 15)), "WIN": (0, 0, (-2, 0), (2, 0), (-3, -6), (4, 6), (-7, 13))}
 def fox(frame, big):
-    p = Pic(16, 32 if big else 16); hurt = frame == "HURT"; low = frame == "DUCK"
-    if not big or low:
-        o = p.h - 16; step = {"WALK1": 1, "WALK2": -1, "JUMP": 2}.get(frame, 0)
-        p.ell(2.5, o + 11 - (step == 2), 2, 3); p.ell(3, o + 13 - (step == 2) * 2, 2, 1.6)                     # tail
-        p.box(5, o + 10, 11, o + 14)
-        for x, d in ((5, step == 1), (9, step == -1)): p.box(x, o + 13, x + 2, o + 15 - bool(d), 2)
-        if step == 2: p.box(11, o + 10, 13, o + 12); p.box(3, o + 13, 5, o + 15)
-        fox_head(p, 2, o + 1).outline(); fox_face(p, 2, o + 1, hurt)
-        p.box(6, o + 11, 10, o + 13, 3); p.dots(3, (1, o + 8), (2, o + 8), (1, o + 9)); return p.rows()
-    # tall: a scarf, arms and a proper tail
-    step = {"WALK1": 1, "WALK2": -1, "JUMP": 2}.get(frame, 0); ty = 22 if step != 2 else 25
-    p.ell(2.4, ty, 2.2, 4.6); p.box(2, ty + 2, 6, ty + 5)
-    p.ell(8.5, 21, 4, 6); p.box(5, 25, 8, 30 - (step == 1) * 2); p.box(9, 25, 12, 30 - (step == -1) * 2)
-    p.box(5, 29 - (step == 1) * 2, 9, 31 - (step == 1) * 2); p.box(9, 29 - (step == -1) * 2, 13, 31 - (step == -1) * 2)
-    if step == 2: p.box(11, 15, 14, 18)
-    else: p.box(11 + (step == 1), 18, 13 + (step == 1), 22)
-    fox_head(p, 2, 4).outline(); fox_face(p, 2, 4, hurt)
-    p.box(5, 15, 12, 17, 3); p.box(4, 16, 6, 19, 3); p.ell(9, 22, 2.2, 3.2, 3)
-    p.ell(2, ty - 3.4, 1.4, 1.6, 3); p.dots(1, (7, 27), (8, 27), (8, 28)); return p.rows()
+    p = Pic(16, 32 if big else 16); hurt = frame == "HURT"; b = p.h - 1
+    if frame == "DUCK":                                                # curled up, both sizes alike
+        p.ell(3, b - 3, 3, 2.6); p.ell(8.5, b - 2.6, 5, 3); fox_head(p, 2, b - 13).outline(); fox_face(p, 2, b - 13)
+        p.box(5, b - 2, 7, b, 3); p.box(10, b - 2, 12, b, 3); p.ell(2, b - 4, 1.2, 1.2, 3); return p.rows()
+    if frame == "GROW" and big: return [[0] * 16] * 8 + [r for k, r in enumerate(fox("STAND", True)[4:]) if k not in (13, 17, 21, 25)]
+    lean, lift, far, near, farh, nearh, tail = FOX.get(frame, FOX["STAND"])
+    # the small one: the same pose, shorter legs and arms under the same big head
+    k, hip, sh, top = (1, 6.5, 13, 27) if big else (.5, 3, 5, 14)
+    lift = lift if big else max(lift, 0) * .5; cx = 7.5
+    foot = lambda f: (min(13.2, max(2.2, cx + (f[0] if big else f[0] * .8))), b - .8 - f[1] * (1 if big else .6))
+    hips, shoulder = (cx, b - hip - lift), (cx + lean, b - sh - lift)
+    hand = lambda h: (min(14.2, max(1.6, shoulder[0] + h[0] * (1 if big else .9))), shoulder[1] - h[1] * k)
+    tip = (1.9, b - tail[1] * (1 if big else .6)); w = 1.5 if big else 1.1
+    limb(p, hips, tip, w); p.ell(tip[0], tip[1] - .5, 1.9, 2.4 if big else 1.6)                                              # tail
+    limb(p, shoulder, hand(farh), w * .8)
+    def leg(f):
+        x, y = foot(f); knee = ((hips[0] + x) / 2 + (1.2 if f[1] > 1 else .3) * k, (hips[1] + y) / 2)
+        limb(p, hips, knee, w); limb(p, knee, (x, y - .6), w); p.box(x - 1.5, y - .9, x + 2.5, y + .9)
+    leg(far); p.outline(); q = Pic(16, p.h); p, back = q, p                                                                   # the far side first, with its line
+    leg(near)
+    if big: p.ell(hips[0] + lean * .5, (hips[1] + shoulder[1]) / 2, 3.9, 5.6)
+    else: p.ell(hips[0] + lean * .5, hips[1] - 1, 3.4, 2.6)
+    hx, hy = 2 + lean, int(round(b - top - lift)) if big else int(round(b - 14 - lift)); hx = max(1, hx)
+    fox_head(p, hx, hy).outline()
+    if big or abs(nearh[0]) > 3: a = Pic(16, p.h); limb(a, shoulder, hand(nearh), 1.2 if big else .9).outline(); p.on(a)      # the near arm over it all
+    fox_face(p, hx, hy, hurt)
+    if frame == "IDLE": p.box(hx + 5, hy + 5, hx + 6, hy + 7, 2); p.box(hx + 9, hy + 5, hx + 10, hy + 6, 2)                     # a blink
+    for f in (near,): x, y = foot(f); p.dots(3, (int(x + 1), int(y)), (int(x), int(y)))
+    x, y = hand(nearh)
+    if big:
+        p.box(hx + 3, hy + 11, hx + 10, hy + 13, 3); p.box(hx + 2, hy + 12, hx + 4, hy + 15, 3); p.dots(3, (int(x), int(y)))   # scarf, paw
+        m = Pic(16, 32); m.ell(hips[0] + 1.2, hips[1] - 1.8, 1.8, 2.8, 3); p.a[(m.a == 3) & (p.a == 2)] = 3
+    back.on(p); back.dots(3, (1, int(tip[1] - 1)), (1, int(tip[1] - 2)), (2, int(tip[1] - 2))); return back.rows()
 
 # ------------------------------------------------------------------ critters
 def gumdrop(step):                                                     # the walker: a purple jelly with yellow feet
@@ -187,7 +218,7 @@ SMALL = {
 def apply(s):
     for n, p in PALETTES.items(): s.set_sprite_palette(n, p)
     s.set_hero_colours(0, [0x0F, 0x15], fire=True); s.set_hero_colours(1, [0x0F, 0x1C], fire=True)
-    for f in ("STAND", "WALK1", "WALK2", "JUMP", "HURT", "DUCK"): s.set_hero(f, fox(f, True), fox(f, False))
+    for f in s.m["sprites"]["hero"]["frames"]: s.set_hero(f, fox(f, True), fox(f, False))
     hogs = {n: (noirs(s, n), V) for n in ("KOOPAR1", "KOOPAR2")}                                # noir's hedgehog, in the sun: purple spines, a yellow face
     for n in SPRITES: w, h = s.sprite_size(n); s.set_sprite(n, [[0] * w] * h)                # room first
     for n, (pic, pal) in {**SPRITES, **hogs}.items(): s.set_sprite(n, pic, pal)

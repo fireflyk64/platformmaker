@@ -787,7 +787,9 @@ FALL_MAX = $0480
     beq :+
     lda #$FD
     sta a_vxh,y
-:   lda #SFX_FIREBALL
+:   lda #12
+    sta p_throw,x
+    lda #SFX_FIREBALL
     sta snd_sfx_req
 @nofire:
     jsr warp_check
@@ -1090,11 +1092,17 @@ item_type:                      ; by IT_*
 @mush:
     lda p_pow,y
     bne @sound
+    lda #48
+    sta p_grow,y
     lda #1
     sta p_pow,y
     bne @sound
 @flower:
-    lda #2
+    lda p_pow,y
+    bne :+
+    lda #48
+    sta p_grow,y
+:   lda #2
     sta p_pow,y
 @sound:
     lda #SFX_POWERUP
@@ -1112,8 +1120,7 @@ item_type:                      ; by IT_*
     rts
 .endproc
 
-; show the right picture page for player Y's size
-; (both sizes of the hero are always there: the small one's tiles from $00, the big one's from $40)
+; (player_draw picks the picture for the size he has)
 .proc player_page
     rts
 .endproc
@@ -1157,8 +1164,159 @@ item_type:                      ; by IT_*
 hero_cols:
     .byte $11, $31, $13, $32    ; player 1: blue; violet
     .byte $1B, $3B, $1C, $3C    ; player 2: green; teal
+
+; ---- which pose.  The hero's pictures (PF_..) and their order are tools/skin.py's HERO_FRAMES; a skin need not have
+; them all: hero_pic says which picture is shown for each pose (the small hero's, then the big one's), hero_n how
+; many steps his walk, run and swimming stroke have.  None of this changes how he moves.
+STEP_PX = 6                     ; pixels from one step of the walk to the next
+SWIM_T  = 8
+; X = cur (kept).  Counts his steps and the short poses' time.
+.proc player_steps
+    lda p_throw,x
+    beq :+
+    dec p_throw,x
+:   lda p_grow,x
+    beq :+
+    dec p_grow,x
+:   lda a_vxl,x                 ; t2, t3 = how fast he goes, either way
+    sta t2
+    lda a_vxh,x
+    sta t3
+    bpl :+
+    lda #0
+    sec
+    sbc t2
+    sta t2
+    lda #0
+    sbc t3
+    sta t3
+:   ldy #STEP_PX
+    lda p_ground,x
+    bne @go
+    lda lvl_flags
+    lsr
+    bcc @out                    ; in the air the legs wait
+    lda #0                      ; under water: by time, quicker while a stroke lifts him
+    sta p_af,x
+    sta t2
+    ldy #1
+    lda a_vyh,x
+    bpl :+
+    iny
+:   sty t3
+    ldy #SWIM_T
+@go:
+    sty t4
+    lda p_af,x
+    clc
+    adc t2
+    sta p_af,x
+    lda p_ad,x
+    adc t3
+    sta p_ad,x
+    cmp t4
+    bcc @out
+    lda #0
+    sta p_ad,x
+    inc p_as,x
+@out:
+    rts
+.endproc
+; X = cur (kept).  Y = the pose
+.proc player_pose
+    ldy #PF_HURT
+    lda a_state,x
+    cmp #PS_DYING
+    beq @got
+    ldy #PF_WIN
+    cmp #PS_GOAL
+    beq @got
+    ldy #PF_DUCK
+    lda p_duck,x
+    bne @got
+    ldy #PF_GROW                ; in turns with what he does
+    lda p_grow,x
+    and #4
+    bne @got
+    ldy #PF_THROW
+    lda p_throw,x
+    bne @got
+    lda p_climb,x
+    beq :+
+    lda a_yl,x
+    lsr
+    lsr
+    lsr
+    and #1
+    clc
+    adc #PF_CLIMB1
+    tay
+@got:
+    rts
+:   lda p_ground,x
+    bne @ground
+    lda lvl_flags
+    lsr
+    bcc @air
+    ldy #2                      ; the stroke
+    lda #PF_SWIM1
+    bne @cycle
+@air:
+    ldy #PF_JUMP
+    lda a_vyh,x
+    bmi @got
+    ldy #PF_FALL
+    rts
+@ground:
+    lda a_vxl,x
+    ora a_vxh,x
+    bne @moving
+    ldy #PF_STAND
+    lda frame                   ; standing about: for a moment every two seconds
+    and #$7F
+    cmp #$0C
+    bcs @got
+    ldy #PF_IDLE
+    rts
+@moving:
+    lda a_vxh,x                 ; the d-pad against the way he goes: skidding
+    asl
+    lda #BTN_LEFT
+    bcc :+
+    lda #BTN_RIGHT
+:   and pad,x
+    beq :+
+    ldy #PF_SKID
+    rts
+:   ldy #0
+    lda t3
+    cmp #2
+    lda #PF_WALK1
+    bcc @cycle
+    iny
+    lda #PF_RUN1
+; A = the first pose, Y = which of hero_n: the step he is at
+@cycle:
+    sta t4
+    lda p_pow,x
+    beq :+
+    iny
+    iny
+    iny
+:   lda p_as,x
+    cmp hero_n,y
+    bcc :+
+    lda #0
+    sta p_as,x
+:   clc
+    adc t4
+    tay
+    rts
+.endproc
+
 .proc player_draw
     ldx cur
+    jsr player_steps
     lda p_inv,x
     beq :+
     lda frame
@@ -1177,32 +1335,43 @@ hero_cols:
     bcc :+
 @out:
     rts
-:   ; which picture
-    ldy #PF_HURT
-    lda a_state,x
-    cmp #PS_DYING
-    beq @got
-    ldy #PF_DUCK
-    lda p_duck,x
-    bne @got
-    ldy #PF_JUMP
-    lda p_ground,x
-    ora p_climb,x
-    beq @got
-    ldy #PF_STAND
-    lda a_vxl,x
-    ora a_vxh,x
-    beq @got
-    lda a_xl,x
-    lsr
-    lsr
-    lsr
-    and #1
+:   ; which picture: t0 = the first of its tiles, its page to nx_hero
+    jsr player_pose
+    lda p_pow,x
+    beq :+
+    tya
     clc
-    adc #PF_WALK1
+    adc #PF_COUNT
     tay
-@got:
-    sty t0
+:   lda hero_pic,y
+    sta t0
+    cpx #0
+    bne @two
+    lsr                         ; player 1: two pictures to a page, 12 tiles each (4 small, 8 big), from tile $00
+    tay
+    lda hero_page1,y
+    sta nx_hero
+    lda t0
+    and #1
+    tay
+    lda @tile,y
+    jmp @page
+@two:
+    lsr                         ; player 2: four to a page, from tile $40
+    lsr
+    tay
+    lda hero_page2,y
+    sta nx_hero+1
+    lda t0
+    and #3
+    tay
+    lda @tile,y
+    ora #$40
+@page:
+    sta t0
+    jmp @colours
+@tile: .byte 0, 12, 24, 36
+@colours:
     ; colours: own palette, which turns violet (player 2's: teal) while he has fire; all of them in turn with a star
     txa
     asl
@@ -1247,20 +1416,15 @@ hero_cols:
     sta scrx
     lda p_pow,x
     bne @big
-    ; ---- small: tiles page + frame * 4 ..
     lda t0
-    asl
-    asl
     sta t1
     lda dyl
     sta scry
     jmp @quad
 @big:
     lda t0
-    asl
-    asl
-    asl
-    ora #$40
+    clc
+    adc #4
     sta t1
     lda dyl
     sec

@@ -22,10 +22,12 @@ for line in open(os.path.join(B, "game.dbg")):
 def at(name):
     seg, val = syms[name]
     return segs[seg]["at"] + val - segs[seg]["start"]
+from skin import HERO_FRAMES, HERO_BORROW, HERO_CYCLES
 seg_by_name = {s["name"]: s for s in segs.values()}
 
 HEADER, BANK = 16, 0x2000
 chr0 = seg_by_name["CHR"]["at"]
+def page(player, n): return chr0 + art["hero_pages"][player][n] * 0x400
 ids = open(os.path.join(HERE, "..", "src", "sound_ids.inc")).read()
 songs = {m[0]: int(m[1]) for m in re.findall(r"^SONG_(\w+)\s*=\s*(\d+)", ids, re.M)}
 sfx = {m[0]: int(m[1]) for m in re.findall(r"^SFX_(\w+)\s*=\s*(\d+)", ids, re.M)}
@@ -41,7 +43,7 @@ for n in range(12):
 snd = seg_by_name["SOUND"]
 
 out = dict(
-    format=1,
+    format=2,
     rom=dict(size=len(rom), sha1=hashlib.sha1(rom).hexdigest()),
     nes_rgb=art["nes_rgb"],
     font=dict(chars=art["font"], offset=chr0, labels=art["labels"]),
@@ -53,7 +55,13 @@ out = dict(
         shared_offsets=[chr0 + t["chr_page"] * 0x400 for t in art["themes"]]),
     sprites=dict(
         offset=chr0 + 4 * 0x400,
-        hero=dict(frames=art["hero_frames"], small_first=0x00, big_first=0x40),
+        # small, big: where each pose's tiles begin (4 or 8 in a row), once for player 1's pages and once for player 2's;
+        # show: which picture each pose shows (the small hero's poses, then the big one's), steps: of each cycle
+        hero=dict(frames=HERO_FRAMES, borrow=HERO_BORROW, cycles=HERO_CYCLES, show=at("hero_pic"), steps=at("hero_n"),
+                  small=[[page(0, f // 2) + 192 * (f % 2), page(1, f // 4) + 192 * (f % 4)] for f in range(len(HERO_FRAMES))],
+                  big=[[page(0, f // 2) + 192 * (f % 2) + 64, page(1, f // 4) + 192 * (f % 4) + 64] for f in range(len(HERO_FRAMES))]),
+        # the creatures' tiles that lie in the hero's pages are in all of them
+        copies=[dict(first=a, last=b, offsets=[chr0 + p * 0x400 + 16 * (a & 63) for p in art["hero_pages"][k]]) for k, (a, b) in enumerate(art["hero_spare"])],
         frames=art["frames"], count=art["nframes"],
         tables={k: at("ef_" + k) for k in ("tl", "tr", "bl", "br", "up", "wide", "pal")},
         small=art["small"], small_pal=at("st_pal"),

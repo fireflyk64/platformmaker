@@ -73,8 +73,27 @@ dark tone in a cell. Which real colours 1, 2 and 3 are depends on the palette th
 | A letter | `set_glyph(ch, pic)` | `setGlyph(ch, pic)` | 8 x 8, drawn with colour 3 |
 | A backdrop | `set_backdrop(theme, pic)` | `setBackdrop(theme, pic)` | the theme's own (below) |
 
-**The hero** has six frames: `STAND WALK1 WALK2 JUMP HURT DUCK`. Both players use the same pictures in
-different colours. The big hero is the one with a mushroom; give either picture alone to change only that one.
+**The hero** has room for 24 poses. Both players use the same pictures in different colours. The big hero is the
+one with a mushroom; give either picture alone to change only that one.
+
+| Poses | Shown | If you leave it out |
+|---|---|---|
+| `STAND` | Standing. Always give this one | |
+| `IDLE` | For a moment every two seconds while he stands: a blink, a breath | `STAND` |
+| `WALK1` to `WALK4` | A step every 6 pixels he moves | the steps you give go round |
+| `RUN1` to `RUN4` | The same, near full speed | the walk |
+| `JUMP`, `FALL` | In the air, going up and coming down | `WALK1`; `JUMP` |
+| `SKID` | Turning round while he still slides the old way | `WALK1` |
+| `DUCK` | Ducking | `STAND` |
+| `THROW` | For a moment after he throws a fire ball | `STAND` |
+| `CLIMB1`, `CLIMB2` | On a vine, in turns as he moves | `STAND`; `CLIMB1` |
+| `SWIM1` to `SWIM4` | Under water | `JUMP`; the strokes you give go round |
+| `GROW` | In turns with his other pose while a mushroom makes him big | `STAND` |
+| `HURT` | Losing a life | `STAND` |
+| `WIN` | At the goal | `STAND` |
+
+Once you have given `STAND` in a size, the poses you do not give in that size borrow from yours as above, so the
+old hero never shows through. Steps count from 1 without gaps: `WALK1 WALK2 WALK3` is a walk of three.
 
 **Creatures and items** (`sprites.frames` in `skin.json`). A walk is two frames. The picture stands on the
 bottom line of its box.
@@ -463,7 +482,8 @@ the leftmost pixel is bit 7.
 | `cells.tables` | Offsets of six tables with one byte per cell code (`cells.count` of them): `tl tr bl br` the four tiles of the cell's picture, `pal` its palette, `bd` 1 if the cell shows the backdrop and has no picture |
 | `cells.offset`, `cells.own_tiles`, `cells.shared_offsets` | Background tile *t* is at `offset + 16 * t` when *t* is below `own_tiles` (128). Tiles 128 to 159 are in every backdrop's page: write them at `shared_offsets[k] + 16 * (t - 128)` for every *k* |
 | `sprites.offset` | Sprite tile *t* is at `offset + 16 * t` |
-| `sprites.hero` | The hero's frames in order. The small hero's frame *f* is tiles `small_first + 4 * f` onwards (top left, top right, bottom left, bottom right); the big one's is `big_first + 8 * f` onwards (two tiles a row, four rows) |
+| `sprites.hero` | `frames`: the hero's poses in order. `small[f]`, `big[f]`: where pose *f* begins, once in player 1's pages and once in player 2's (write both): 4 tiles for the small hero (top left, top right, bottom left, bottom right), 8 for the big one (two tiles a row, four rows). `show`: one byte per pose, the number of the pose whose picture it shows, first for the small hero, then for the big one. `steps`: the steps of each of `cycles`, small then big. `borrow`: what a missing pose borrows, in order |
+| `sprites.copies` | Sprite tiles `first` to `last` lie in the hero's pages, and each of these pages has its own copy: write tile *t* at `offsets[k] + 16 * (t - first)` for every *k* |
 | `sprites.frames`, `sprites.tables` | A frame name gives a block number. Tables with one byte per block (`sprites.count` of them): `tl tr bl br` the block's four tiles, `pal` its palette, `up` the block above it (255: none), `wide` the block to its right (255: none) |
 | `sprites.small`, `sprites.small_pal` | The 8 x 8 sprites' tile numbers (the code has these numbers in it: write the tile, do not move it) and the offset of their palettes, in the order of `small` |
 | `sprites.creature_tiles` | The tile numbers creature blocks may use. The first is the empty tile |

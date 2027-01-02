@@ -348,20 +348,31 @@ def hero_small(rows):
         keep = list(range(top, top + head)) + [top + head + round(i * (rest - 1) / 7) for i in range(8)]
     out = [rows[y] for y in keep]
     return [[0] * 16 for _ in range(16 - len(out))] + out
-PLAYER_FRAMES = ["STAND", "WALK1", "WALK2", "JUMP", "HURT", "DUCK"]
+sys.path.insert(0, HERE)
+from skin import HERO_FRAMES, hero_tables
 def tall32(im):
-    out = Image.new("RGBA", (16, 32), (0, 0, 0, 0)); out.alpha_composite(im.crop((0, 0, 16, min(32, im.height))), (0, 32 - min(32, im.height)))
+    """16 x 32, standing on the bottom line; of a wider picture the 16 columns with the most in them"""
+    im = im.crop((0, 0, im.width, min(32, im.height))); a = np.array(im)[:, :, 3] > 127
+    x = max(range(im.width - 15), key=lambda x: (a[:, x:x + 16].sum(), -abs(x - (im.width - 16) // 2)))
+    out = Image.new("RGBA", (16, 32), (0, 0, 0, 0)); out.alpha_composite(im.crop((x, 0, x + 16, im.height)), (0, 32 - im.height))
     return out
-hero_src = [spr("mario_big_walk", 0), spr("mario_big_walk", 1), spr("mario_big_walk", 3), spr("mario_big_jump"), spr("mario_dead"), spr("mario_big_duck")]
-hero_big = [hero_fit(tall32(im)) for im in hero_src]
-hero_sm = [hero_small(g) for g in hero_big]
-hero_sm[4] = hero_big[4][16:]                                    # (the fallen ghost is 16 lines as it is)
-hs = Page(64); hb = Page(64)
-def put_rows(page, g):
-    for y0 in range(0, len(g), 8):
-        for x0 in (0, 8): page.add([row[x0:x0 + 8] for row in g[y0:y0 + 8]], dedupe=False)
-for g in hero_sm: put_rows(hs, g)
-for g in hero_big: put_rows(hb, g)
+# the hero's poses and the PC game's pictures for them (those it has none for borrow another: tools/skin.py)
+HERO_SRC = dict(STAND=("big_walk", 0), WALK1=("big_walk", 1), WALK2=("big_walk", 2), WALK3=("big_walk", 3), WALK4=("big_walk", 0),
+                RUN1=("big_run", 1), RUN2=("big_run", 2), RUN3=("big_run", 3), RUN4=("big_run", 0), JUMP=("big_jump", 0), FALL=("big_runjump", 0),
+                SKID=("big_skid", 0), DUCK=("big_duck", 0), THROW=("fire_shoot", 0), CLIMB1=("big_climb", 0), CLIMB2=("big_climb", 1),
+                SWIM1=("big_swim", 0), SWIM2=("big_swim", 1), HURT=("dead", 0), WIN=("big_goal", 0))
+EMPTY = [[0] * 16 for _ in range(32)]
+hero_big = {n: hero_fit(tall32(spr("mario_" + f, k))) for n, (f, k) in HERO_SRC.items()}
+hero_sm = {n: hero_small(g) for n, g in hero_big.items()}
+hero_sm["HURT"] = hero_big["HURT"][16:]                          # (the fallen ghost is 16 lines as it is)
+def half_grown(rows):                                            # between the two sizes: 24 lines of the big one's
+    used = [y for y, r in enumerate(rows) if any(r)]; n = len(used)
+    return [[0] * 16 for _ in range(8)] + ([[0] * 16] * 24 + [rows[used[round(i * (n - 1) / (min(n, 23) - 1))]] for i in range(min(n, 23))])[-24:]
+hero_big["GROW"] = half_grown(hero_big["STAND"]); hero_sm["GROW"] = hero_sm["STAND"]
+def hero_tiles(name):
+    """a pose's 12 tiles: the small hero's four, the big one's eight"""
+    return b"".join(chr_bytes([row[x0:x0 + 8] for row in g[y0:y0 + 8]])
+                    for g in (hero_sm.get(name, EMPTY[:16]), hero_big.get(name, EMPTY)) for y0 in range(0, len(g), 8) for x0 in (0, 8))
 
 # creatures and items: NAME, sprite, frame.  A walk's two frames stay next to each other.
 ENEMY_FRAMES = [
@@ -553,10 +564,17 @@ CHR_FONT, CHR_CELLS, CHR_HERO_S, CHR_HERO_B, CHR_EN, CHR_BD = 0, 2, 4, 5, 6, 16
 chr_rom = bytearray(0x20000)
 def put(page_no, data): chr_rom[page_no * 0x400:page_no * 0x400 + len(data)] = data
 allcells = cellpage.bytes()
-put(CHR_FONT, fontpage.bytes()); put(CHR_CELLS, allcells[:CELL_TILES * 16]); put(CHR_HERO_S, hs.bytes()); put(CHR_HERO_B, hb.bytes())
+put(CHR_FONT, fontpage.bytes()); put(CHR_CELLS, allcells[:CELL_TILES * 16]); 
+# The hero's pages.  Player 1's are seen at sprite tiles $00-$3F, two poses to a page; player 2's at $40-$7F, four to a
+# page; the kernel puts in the one with the pose.  What is left of both ($18-$3F, $70-$7F) is the creatures', the same in all.
+CHR_HERO_MORE = CHR_BD + 2 * len(bd); NPOSE = len(HERO_FRAMES)
+HERO_PAGES = [[CHR_HERO_S] + [CHR_HERO_MORE + i for i in range(NPOSE // 2 - 1)], [CHR_HERO_B] + [CHR_HERO_MORE + NPOSE // 2 - 1 + i for i in range(NPOSE // 4 - 1)]]
+for k, pages in enumerate(HERO_PAGES):
+    for f, n in enumerate(HERO_FRAMES):
+        o = pages[f // (2, 4)[k]] * 0x400 + 192 * (f % (2, 4)[k]); chr_rom[o:o + 192] = hero_tiles(n)
 enb = en.bytes(); put(CHR_EN, enb[:128 * 16])
-for i, no in enumerate(EN_SPARE): chr_rom[CHR_HERO_S * 0x400 + no * 16:CHR_HERO_S * 0x400 + no * 16 + 16] = enb[(128 + i) * 16:(129 + i) * 16]
-assert len(hs.tiles) <= 0x18 and len(hb.tiles) <= 0x30
+for i, no in enumerate(EN_SPARE):
+    for p in HERO_PAGES[no >> 6]: chr_rom[p * 0x400 + (no & 63) * 16:p * 0x400 + (no & 63) * 16 + 16] = enb[(128 + i) * 16:(129 + i) * 16]
 for t, b in enumerate(bd):
     put(CHR_BD + 2 * t, allcells[CELL_TILES * 16:] + b"".join(chr_bytes(tl) for tl in b["tiles"]))
 
@@ -628,8 +646,9 @@ inc += table("theme_pal", [v for r in theme_rec for v in r["pal"]])
 inc += ".endmacro\n"
 open(os.path.join(OUT, "tiles.inc"), "w").write(inc)
 
-s = "; made by tools/art.py: do not edit\n; sprite tile numbers: $00-$17 the small hero, $40-$6F the big hero, $80-$FF and the rest of the hero's pages creatures and items\n"
-for i, n in enumerate(PLAYER_FRAMES): s += "PF_%s = %d\n" % (n, i)
+s = "; made by tools/art.py: do not edit\n; sprite tile numbers: $00-$17 player 1's hero, $40-$6F player 2's, $80-$FF and the rest of the hero's pages creatures and items\n"
+for i, n in enumerate(HERO_FRAMES): s += "PF_%s = %d\n" % (n, i)
+s += "PF_COUNT = %d\n" % len(HERO_FRAMES)
 for n, i in frame_no.items(): s += "EF_%s = %d\n" % (n, i)
 for n, t in small_tiles.items(): s += "ST_%s = $%02X\nSP_%s = %d\n" % (n, en_no(t), n, small[n][1])
 s += ".macro SPRITE_TABLES\n"
@@ -637,6 +656,9 @@ for q, nm in enumerate(("ef_tl", "ef_tr", "ef_bl", "ef_br")): s += table(nm, [en
 s += table("ef_up", [f["up"] for f in frames]) + table("ef_wide", [f["wide"] for f in frames]) + table("ef_pal", [f["pal"] for f in frames])
 sp = [BLACK] + [c for c, _ in SPR_PALS[0]] + [BLACK] + P2_HERO + [BLACK] + [c for c, _ in SPR_PALS[2]] + [BLACK] + [c for c, _ in SPR_PALS[3]]
 s += table("sprite_pal", sp)
+shown = [hero_tables(set(g)) for g in (hero_sm, hero_big)]
+s += table("hero_pic", shown[0][0] + shown[1][0]) + table("hero_n", shown[0][1] + shown[1][1])
+s += table("hero_page1", HERO_PAGES[0]) + table("hero_page2", HERO_PAGES[1])
 s += "NSMALL = %d\n" % len(small)
 s += table("st_tile", [en_no(small_tiles[n]) for n in small]) + table("st_pal", [small[n][1] for n in small])
 s += ".endmacro\n"
@@ -650,7 +672,7 @@ json.dump(dict(cells=[dict(code=c, name=n, cls=k) for c, n, k, a, g in CELLS], s
 # what a re-skinning tool needs to know about the pictures (tools/mkskin.py adds where each table is in the ROM)
 json.dump(dict(font=FONT_ORDER, labels={LABELS[k]: t for k, t in label_tiles.items()}, ncell=N, cells={n: c for c, n, *_r in CELLS}, cell_tiles=CELL_TILES, ext_tiles=EXT_TILES,
                nframes=len(frames), frames=frame_no, small={n: en_no(t) for n, t in small_tiles.items()},
-               hero_frames=PLAYER_FRAMES, creature_tiles=[en_no(i) for i in range(en.size)],
+               hero_pages=HERO_PAGES, hero_spare=[[EN_SPARE[0], 0x3F], [0x70, 0x7F]], creature_tiles=[en_no(i) for i in range(en.size)],
                themes=[dict(name=n, w=b["W"], h=b["H"], bank=r["bank"], addr=r["hi"] << 8, chr_page=r["chr"])
                        for (n, f), b, r in zip(THEMES, bd, theme_rec)],
                nes_rgb=NESPAL),
@@ -680,9 +702,9 @@ def spr_col(pn):
     p = [None] + ([c for c, _ in SPR_PALS[pn]] if pn in SPR_PALS else P2_HERO)
     return lambda v: None if v == 0 else NESPAL[p[v]]
 im = Image.new("RGB", (16 * 36, 36 + 54 * 4), (24, 24, 40))
-for i, g in enumerate(hero_big): draw(im, i * 18 + 1, 1, g, spr_col(0))
-for i, g in enumerate(hero_sm): draw(im, 120 + i * 18 + 1, 17, g, spr_col(0))
-for i, g in enumerate(hero_big): draw(im, 240 + i * 18 + 1, 1, g, spr_col(1))
+for i, g in enumerate(list(hero_big.values())[:6]): draw(im, i * 18 + 1, 1, g, spr_col(0))
+for i, g in enumerate(list(hero_sm.values())[:6]): draw(im, 120 + i * 18 + 1, 17, g, spr_col(0))
+for i, g in enumerate(list(hero_big.values())[:6]): draw(im, 240 + i * 18 + 1, 1, g, spr_col(1))
 def tile_rows(t): return [list(en.tiles[t][y * 8:y * 8 + 8]) for y in range(8)]
 def draw_frame(im, x, y, i):
     f = frames[i]; c = spr_col(f["pal"]); lv = 0; j = i

@@ -45,6 +45,10 @@
     bpl :-
     lda #CHR_FONT
     sta chr_view
+    lda #CHR_HERO_S
+    sta hero_bk
+    lda #CHR_HERO_B
+    sta hero_bk+1
     lda #BANK_SOUND
     jsr set_r6
     jsr snd_boot
@@ -180,6 +184,10 @@ chr_init: .byte CHR_FONT, 16, CHR_HERO_S, CHR_HERO_B, CHR_EN, CHR_EN+1
     sta irq_vlo,x
     dex
     bpl :-
+    lda nx_hero
+    sta hero_bk
+    lda nx_hero+1
+    sta hero_bk+1
     lda #0
     sta frame_ready
 @show:
@@ -212,10 +220,20 @@ chr_init: .byte CHR_FONT, 16, CHR_HERO_S, CHR_HERO_B, CHR_EN, CHR_EN+1
     ; register and puts back what mmc3_sel says: every select written here goes into mmc3_sel first.
     lda mmc3_sel
     pha                         ; what the interrupted code had selected
-    lda #6
+    lda #2
     sta mmc3_sel
     sta MMC3_SEL
     cli
+    lda hero_bk                 ; the two players' poses (no sprite is as high up as this may run into the picture)
+    sta MMC3_DATA
+    lda #3
+    sta mmc3_sel
+    sta MMC3_SEL
+    lda hero_bk+1
+    sta MMC3_DATA
+    lda #6
+    sta mmc3_sel
+    sta MMC3_SEL
     lda #BANK_SOUND
     sta MMC3_DATA
     jsr snd_update              ; (maps the song's bank at $A000 itself: register 7, through mmc3_sel)
@@ -565,6 +583,10 @@ vq_copy_hi:
     inx
     bne :-
     stx oam_i
+    lda #CHR_HERO_S             ; each player's drawing puts his own pose here
+    sta nx_hero
+    lda #CHR_HERO_B
+    sta nx_hero+1
     rts
 .endproc
 

@@ -42,6 +42,8 @@ console imposes:
 - **Terrain.** The 49 tileset slots the bundled levels use most are cells with their own picture; any other
   slot is shown as the cell of its kind that looks most like it. 160 tiles hold all the cells.
 - **Sprites.** Tall and wide creatures are built from 16x16 blocks. The small hero is the big one with lines taken out below the head.
+  The hero has room for 24 poses (walk, run, jump, fall, skid, throw, climb, swim and so on), two to a picture page
+  that the kernel switches for each player; a skin may leave poses out (`docs/RESKIN.md`).
 
 `build/preview_*.png` show the cells, the sprites and every backdrop as the console will.
 

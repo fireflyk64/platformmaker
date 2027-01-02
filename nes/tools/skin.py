@@ -16,6 +16,26 @@ CPU_HZ = 1789773.0
 FRAME_HZ = CPU_HZ / (341 * 262 - 0.5) * 3
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
+# The hero's poses, in the cartridge's order.  A skin need not have them all: a pose it does not give is shown with
+# the first of these that it does give (else STAND), and a cycle has as many steps as it gives, one after the other.
+HERO_BORROW = {
+    "STAND": [], "IDLE": [], "WALK1": [], "WALK2": ["WALK1"], "WALK3": ["WALK1"], "WALK4": ["WALK2", "WALK1"],
+    "RUN1": ["WALK1"], "RUN2": ["WALK2", "WALK1"], "RUN3": ["WALK3", "WALK1"], "RUN4": ["WALK4", "WALK2", "WALK1"],
+    "JUMP": ["WALK1"], "FALL": ["JUMP", "WALK1"], "SKID": ["WALK1"], "DUCK": [], "THROW": [], "CLIMB1": [], "CLIMB2": ["CLIMB1", "WALK1"],
+    "SWIM1": ["JUMP", "WALK1"], "SWIM2": ["SWIM1", "JUMP", "WALK1"], "SWIM3": ["SWIM1", "JUMP", "WALK1"], "SWIM4": ["SWIM2", "SWIM1", "JUMP", "WALK1"],
+    "GROW": [], "HURT": [], "WIN": []}
+HERO_FRAMES = list(HERO_BORROW)
+HERO_CYCLES = ["WALK", "RUN", "SWIM"]
+def hero_tables(given, frames=HERO_FRAMES, borrow=HERO_BORROW, cycles=HERO_CYCLES):
+    """the poses a skin gives -> (which picture each pose shows, the steps of each cycle)"""
+    def steps(c):
+        n = 0
+        while n < 4 and c + str(n + 1) in given: n += 1
+        return n
+    pic = [frames.index(next((g for g in [f] + borrow[f] if g in given), "STAND")) for f in frames]
+    n = {c: steps(c) for c in cycles}
+    return pic, [n[c] or (n["WALK"] if c == "RUN" else 0) or 1 for c in cycles]
+
 def rows_of(pic, w, h):
     rows = [[0 if ch in ". " else int(ch) for ch in r] if isinstance(r, str) else list(r) for r in pic]
     if len(rows) != h or any(len(r) != w for r in rows):
@@ -41,6 +61,7 @@ class Skin:
         if len(rom) != manifest["rom"]["size"]: raise ValueError("this skin.json is not this ROM's")
         self.song_free = [dict(f) for f in manifest["songs"]["free"]]
         self.sfx_free = dict(manifest["sfx"]["free"])
+        self.hero_given = {"small": set(), "big": set()}
 
     def _put(self, at, data): self.rom[at:at + len(data)] = data
 
@@ -70,14 +91,27 @@ class Skin:
                  for p in row] for row in rgba]
 
     # ------------------------------------------------------------ sprites
+    def _spr_put(self, tile, data):
+        """a creature's tile; those in the hero's pages are in every one of these pages"""
+        for c in self.m["sprites"]["copies"]:
+            if c["first"] <= tile <= c["last"]:
+                for o in c["offsets"]: self._put(o + 16 * (tile - c["first"]), data)
+                return
+        self._put(self._spr(tile), data)
     def _spr(self, tile): return self.m["sprites"]["offset"] + 16 * tile
     def set_hero(self, frame, big=None, small=None):
-        """frame: STAND WALK1 WALK2 JUMP HURT DUCK.  big is 16 x 32, small 16 x 16; both players use them"""
+        """frame: one of HERO_FRAMES.  big is 16 x 32, small 16 x 16; both players use them.  Once STAND has been given
+        in a size, the poses not given in that size borrow from those that are (HERO_BORROW)"""
         h = self.m["sprites"]["hero"]; f = h["frames"].index(frame)
-        for pic, first, n in ((big, h["big_first"] + 8 * f, 4), (small, h["small_first"] + 4 * f, 2)):
+        for k, (size, pic, n) in enumerate((("small", small, 2), ("big", big, 4))):
             if pic is None: continue
             rows = rows_of(pic, 16, 8 * n)
-            for i in range(2 * n): self._put(self._spr(first + i), tile_bytes(rows, 8 * (i % 2), 8 * (i // 2)))
+            for at in h[size][f]:                          # (once in each player's pages)
+                for i in range(2 * n): self._put(at + 16 * i, tile_bytes(rows, 8 * (i % 2), 8 * (i // 2)))
+            given = self.hero_given[size]; given.add(frame)
+            if "STAND" in given:
+                show, steps = hero_tables(given, h["frames"], h["borrow"], h["cycles"])
+                self._put(h["show"] + len(show) * k, bytes(show)); self._put(h["steps"] + len(steps) * k, bytes(steps))
     def _table(self, group, key, i): return self.m[group]["tables"][key] + i
     def _blocks(self, name):
         """the 16x16 blocks of a creature's frame: [(column, level above the ground, block number)]"""
@@ -108,12 +142,12 @@ class Skin:
                 if t is None:
                     t = next((t for t in sp["creature_tiles"] if t not in used), None)
                     if t is None: raise ValueError("no sprite tile left for " + name)
-                    self.rom[self._spr(t):self._spr(t) + 16] = data; used.add(t)
+                    self._spr_put(t, data); used.add(t)
                 self.rom[self._table("sprites", q, b)] = t
             if palette is not None: self.rom[self._table("sprites", "pal", b)] = palette
     def set_small(self, name, pic, palette=None):
         """an 8x8 sprite: BALL SPARK HAMMER PLAT BRICKBIT COINSM CURSOR"""
-        sp = self.m["sprites"]; self._put(self._spr(sp["small"][name]), tile_bytes(rows_of(pic, 8, 8), 0, 0))
+        sp = self.m["sprites"]; self._spr_put(sp["small"][name], tile_bytes(rows_of(pic, 8, 8), 0, 0))
         if palette is not None: self.rom[sp["small_pal"] + list(sp["small"]).index(name)] = palette
 
     # ------------------------------------------------------------ cells, letters, backdrops

@@ -10,7 +10,7 @@ SRC   = $(wildcard src/*.s) $(wildcard src/*.inc)
 all: build/game.nes build/skin.json
 # the pictures: from the PC game's art when it is next door (NOIR_ART), else from the copies kept in art/noir/
 ART = build/chr.bin build/backdrops.bin build/tiles.inc build/sprites.inc build/tiles.json build/tilemap.json build/objmap.json build/skin_art.json
-$(ART) &: tools/art.py tools/tiles.py tools/tilemap.json tools/objmap.json tools/terrain_use.json
+$(ART) &: tools/art.py tools/skin.py tools/tiles.py tools/tilemap.json tools/objmap.json tools/terrain_use.json
 	@mkdir -p build
 	$(PY) tools/art.py
 build/levels.bin: tools/mklevels.js tools/level.js build/tiles.json build/tilemap.json FORCE

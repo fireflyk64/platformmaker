@@ -29,7 +29,9 @@ export interface Manifest {
   font: { chars: string; offset: number };
   cells: { names: Record<string, number>; count: number; tables: Tables; tiles: number; own_tiles: number; offset: number; shared_offsets: number[] };
   sprites: {
-    offset: number; hero: { frames: string[]; small_first: number; big_first: number };
+    offset: number; 
+    hero: { frames: string[]; borrow: Record<string, string[]>; cycles: string[]; small: number[][]; big: number[][]; show: number; steps: number };
+    copies: { first: number; last: number; offsets: number[] }[];
     frames: Record<string, number>; count: number; tables: Tables;
     small: Record<string, number>; small_pal: number; creature_tiles: number[];
   };
@@ -75,6 +77,7 @@ export class Skin {
   m: Manifest;
   private songFree: Free[];
   private sfxFree: Free;
+  private heroGiven = { small: new Set<string>(), big: new Set<string>() };
 
   constructor(rom: Uint8Array, manifest: Manifest) {
     if (rom.length !== manifest.rom.size) throw new Error("this skin.json is not this ROM's");
@@ -137,15 +140,30 @@ export class Skin {
 
   // ------------------------------------------------------------ sprites
   private spr(tile: number) { return this.m.sprites.offset + 16 * tile; }
-  /** frame: STAND WALK1 WALK2 JUMP HURT DUCK.  big is 16 x 32, small 16 x 16; both players use them */
+  /** a creature's tile; those in the hero's pages are in every one of these pages */
+  private sprPut(tile: number, data: Uint8Array) {
+    const c = this.m.sprites.copies.find((c) => c.first <= tile && tile <= c.last);
+    if (c) for (const o of c.offsets) this.put(o + 16 * (tile - c.first), data);
+    else this.put(this.spr(tile), data);
+  }
+  /** frame: one of skin.json's sprites.hero.frames.  big is 16 x 32, small 16 x 16; both players use them.  Once STAND
+   *  has been given in a size, the poses not given in that size borrow from those that are */
   setHero(frame: string, big?: Picture, small?: Picture) {
     const h = this.m.sprites.hero, f = h.frames.indexOf(frame);
     if (f < 0) throw new Error("no hero frame " + frame);
-    const parts: [Picture | undefined, number, number][] = [[big, h.big_first + 8 * f, 4], [small, h.small_first + 4 * f, 2]];
-    for (const [pic, first, n] of parts) {
+    for (const size of ["small", "big"] as const) {
+      const pic = size === "big" ? big : small, n = size === "big" ? 4 : 2, k = size === "big" ? 1 : 0;
       if (!pic) continue;
       const rows = rowsOf(pic, 16, 8 * n);
-      for (let i = 0; i < 2 * n; i++) this.put(this.spr(first + i), tileBytes(rows, 8 * (i % 2), 8 * (i >> 1)));
+      for (const at of h[size][f]) // (once in each player's pages)
+        for (let i = 0; i < 2 * n; i++) this.put(at + 16 * i, tileBytes(rows, 8 * (i % 2), 8 * (i >> 1)));
+      const given = this.heroGiven[size].add(frame);
+      if (!given.has("STAND")) continue;
+      const show = h.frames.map((p) => h.frames.indexOf([p, ...h.borrow[p]].find((g) => given.has(g)) ?? "STAND"));
+      const count = (c: string) => { let i = 0; while (i < 4 && given.has(c + (i + 1))) i++; return i; };
+      const steps = h.cycles.map((c) => count(c) || (c === "RUN" ? count("WALK") : 0) || 1);
+      this.put(h.show + show.length * k, show);
+      this.put(h.steps + steps.length * k, steps);
     }
   }
   private table(group: "cells" | "sprites", key: string, i: number) { return this.m[group].tables[key] + i; }
@@ -176,7 +194,7 @@ export class Skin {
         if (t === undefined) {
           t = sp.creature_tiles.find((t) => !used.has(t));
           if (t === undefined) throw new Error("no sprite tile left for " + name);
-          this.put(this.spr(t), data);
+          this.sprPut(t, data);
           used.add(t);
         }
         this.rom[this.table("sprites", q, b)] = t;
@@ -187,7 +205,7 @@ export class Skin {
   /** an 8x8 sprite: BALL SPARK HAMMER PLAT BRICKBIT COINSM CURSOR */
   setSmall(name: string, pic: Picture, palette?: number) {
     const sp = this.m.sprites;
-    this.put(this.spr(sp.small[name]), tileBytes(rowsOf(pic, 8, 8), 0, 0));
+    this.sprPut(sp.small[name], tileBytes(rowsOf(pic, 8, 8), 0, 0));
     if (palette !== undefined) this.rom[sp.small_pal + Object.keys(sp.small).indexOf(name)] = palette;
   }
 

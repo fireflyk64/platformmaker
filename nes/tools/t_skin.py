@@ -56,6 +56,18 @@ try:
     s.set_cell("BRICK", ["0123" * 4] * 15); check("a picture of the wrong size is refused", False)
 except ValueError: check("a picture of the wrong size is refused", True)
 
+# a hero with only some of the poses: the others borrow from his, in both players' pages, and never show the old hero
+s = Skin(old, json.load(open(os.path.join(B, "skin.json")))); h = s.m["sprites"]["hero"]; F = h["frames"]
+for i, f in enumerate(("STAND", "WALK1", "WALK2", "WALK3", "JUMP")): s.set_hero(f, [[1 + i % 3] * 16] * 32, [[1 + i % 3] * 16] * 16)
+for k, size in enumerate(("small", "big")):
+    show = {f: F[s.rom[h["show"] + len(F) * k + i]] for i, f in enumerate(F)}; steps = list(s.rom[h["steps"] + 3 * k:h["steps"] + 3 * k + 3])
+    check("missing poses borrow (%s hero)" % size, set(show.values()) == {"STAND", "WALK1", "WALK2", "WALK3", "JUMP"} and steps == [3, 3, 1]
+          and (show["FALL"], show["RUN3"], show["SWIM1"], show["WIN"]) == ("JUMP", "WALK3", "JUMP", "STAND"))
+    check("both players have the same pictures (%s hero)" % size, all(s.rom[a:a + 64 * (k + 1)] == s.rom[b:b + 64 * (k + 1)] for a, b in h[size]))
+s.set_small("BALL", ["3" * 8] * 8); c = next(c for c in s.m["sprites"]["copies"] if c["first"] <= s.m["sprites"]["small"]["BALL"] <= c["last"])
+t = 16 * (s.m["sprites"]["small"]["BALL"] - c["first"])
+check("a small sprite is in all of the hero's pages", len(c["offsets"]) > 1 and all(s.rom[o + t:o + t + 16] == b"\xff" * 16 for o in c["offsets"]))
+
 # (one emulator per process: each ROM is played in a process of its own)
 a, b = (json.loads(subprocess.run([sys.executable, os.path.abspath(__file__), "--play", os.path.join(B, f)], check=True, capture_output=True, text=True).stdout)
         for f in ("game.nes", "reskin_py.nes"))

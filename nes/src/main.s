@@ -52,3 +52,15 @@ snd_update:
 .else
 .include "sound_glue.s"
 .endif
+
+; Variables added later go here, after all the others: the sound bank's bytes (which the browser's importer checks)
+; hold the addresses of those before.
+.segment "ZEROPAGE"
+hero_bk:  .res 2        ; nx_hero, taken over by the NMI with the frame's sprites
+.segment "BSS"
+nx_hero:  .res 2        ; the picture pages of player 1's and player 2's pose
+p_af:     .res 2        ; distance gone since the last step (sub-pixel, pixels),
+p_ad:     .res 2
+p_as:     .res 2        ; the step of the walk, run or stroke he is at,
+p_throw:  .res 2        ; frames left of throwing a fire ball
+p_grow:   .res 2        ; ... and of growing
