@@ -57,8 +57,9 @@ FALL_MAX = $0480
     sta dyh
     lda a_state,x
     cmp #PS_ALIVE
-    beq alive
-    cmp #PS_DYING
+    bne :+
+    jmp alive
+:   cmp #PS_DYING
     beq @dying
     cmp #PS_WARP
     beq @warp
@@ -83,9 +84,6 @@ FALL_MAX = $0480
     lda a_timer,x
     beq :+
     dec a_timer,x
-    lda frame
-    lsr
-    bcs :+
     jsr warp_slide
 :   jmp player_draw
 @goal:
@@ -95,6 +93,29 @@ FALL_MAX = $0480
 :   lda #0
     sta a_vxl,x
     sta a_vxh,x
+    sta p_slide,x
+    lda flag_on                 ; at the pole: down it at the flag's pace
+    beq @fall
+    lda a_xl,x
+    sec
+    sbc flag_x
+    tay
+    lda a_xh,x
+    sbc flag_x+1
+    bne @fall
+    cpy #32
+    bcs @fall
+    lda #0
+    sta a_vyl,x
+    lda #2
+    sta a_vyh,x
+    jsr a_physics
+    lda phys
+    eor #1
+    and #1
+    sta p_slide,x
+    jmp player_draw
+@fall:
     jsr a_physics
     jmp player_draw
 .endproc
@@ -1228,9 +1249,29 @@ SWIM_T  = 8
     lda a_state,x
     cmp #PS_DYING
     beq @got
-    ldy #PF_WIN
     cmp #PS_GOAL
+    bne @alive
+    ldy #PF_WIN
+    lda p_slide,x
+    bne @hold                   ; down the pole, hand over hand
+@got0:
+    rts
+@alive:
+    cmp #PS_WARP
+    bne @own
+    ldy #PF_STAND               ; into a pipe: upright, or walking if it lies on its side
+    lda warp_t
+    and #2
     beq @got
+    lda a_timer,x
+    lsr
+    lsr
+    lsr
+    sta p_as,x
+    ldy #0
+    lda #PF_WALK1
+    jmp @cycle
+@own:
     ldy #PF_DUCK
     lda p_duck,x
     bne @got
@@ -1243,6 +1284,7 @@ SWIM_T  = 8
     bne @got
     lda p_climb,x
     beq :+
+@hold:
     lda a_yl,x
     lsr
     lsr
@@ -1335,6 +1377,13 @@ SWIM_T  = 8
     bcc :+
 @out:
     rts
+:   lda a_state,x
+    cmp #PS_WARP
+    bne :+
+    lda warp_t
+    cmp #4
+    bcs :+
+    jsr warp_mask
 :   ; which picture: t0 = the first of its tiles, its page to nx_hero
     jsr player_pose
     lda p_pow,x
@@ -1410,7 +1459,10 @@ SWIM_T  = 8
     ldy a_state,x
     cpy #PS_WARP
     bne :+
-    ora #$20                    ; going into a pipe: behind it
+    ldy warp_t
+    cpy #4
+    bcc :+
+    ora #$20                    ; through a door: behind it
 :   sta spr_attr
     lda dxl
     sta scrx
@@ -1642,6 +1694,8 @@ SWIM_T  = 8
     ldy #4
     lda (p0),y
     sta warp_t                  ; kind, for the slide
+    jsr warp_mouth
+    lda warp_t
     cmp #4
     lda #SFX_PIPE
     bcc *+4
@@ -1678,8 +1732,187 @@ SWIM_T  = 8
     rts
 .endproc
 
-; a player going into a pipe moves a pixel that way
+; p0 -> the warp: its cell's near edge is the pipe's mouth (kinds 1 and 3: the far edge)
+.proc warp_mouth
+    ldy #0
+    lda warp_t
+    cmp #2
+    bcs :+
+    ldy #2
+:   lda (p0),y
+    sta warp_e
+    iny
+    lda (p0),y
+    sta warp_e+1
+    lda warp_t
+    lsr
+    bcc :+
+    inc warp_e
+    bne :+
+    inc warp_e+1
+:   ldy #0
+    lda (p0),y
+    sta warp_c
+    iny
+    lda (p0),y
+    sta warp_c+1
+    ldy #4
+:   asl warp_e
+    rol warp_e+1
+    asl warp_c
+    rol warp_c+1
+    dey
+    bne :-
+    lda warp_c
+    ora #8
+    sta warp_c
+    rts
+.endproc
+
+; the picture of a player going into a pipe: what is past the mouth is not seen.  Squares that lie behind the
+; background, put before his own in the sprite list: where they are it is the background that shows, not he.
+.proc warp_mask
+    lda #$20
+    sta spr_attr
+    lda dxl
+    sta scrx
+    lda warp_t
+    lsr                         ; carry: kinds 1 and 3, the 32 (16) pixels before the mouth
+    and #1
+    bne @side
+    lda warp_e
+    bcc :+
+    sbc #32
+    sta t0
+    lda warp_e+1
+    sbc #0
+    jmp :++
+:   sta t0
+    lda warp_e+1
+:   sta t1
+    lda t0
+    sec
+    sbc camy
+    sta t0
+    lda t1
+    sbc camy+1
+    sta t1
+    jmp @rows
+@side:
+    lda warp_e
+    bcc :+
+    sbc #16
+    sta t0
+    lda warp_e+1
+    sbc #0
+    jmp :++
+:   sta t0
+    lda warp_e+1
+:   sta t1
+    lda t0
+    sec
+    sbc camx
+    sta scrx
+    lda t1
+    sbc camx+1
+    bne @out                    ; (at the edge of the picture)
+    lda dyl
+    sec
+    sbc #16
+    sta t0
+    lda #0
+    sbc #0
+    sta t1
+@rows:                          ; only the rows he is in: t2 = his top line, t3 = the line under his feet
+    lda dyl
+    clc
+    adc #16
+    sta t3
+    lda dyl
+    ldy p_pow,x
+    beq :+
+    sec
+    sbc #16
+    bcs :+
+    lda #0
+:   sta t2
+    lda #4
+    sta t4
+@row:
+    lda t1
+    bne @next
+    lda t0
+    cmp #VIEW_H
+    bcs @next
+    cmp t3
+    bcs @next
+    sta scry
+    adc #7                      ; (carry clear) the row's last line
+    cmp t2
+    bcc @next
+    lda #ST_MASK
+    jsr draw8
+    lda scrx
+    cmp #248
+    bcs @next
+    pha
+    adc #8
+    sta scrx
+    lda #ST_MASK
+    jsr draw8
+    pla
+    sta scrx
+@next:
+    lda t0
+    clc
+    adc #8
+    sta t0
+    bcc :+
+    inc t1
+:   dec t4
+    bne @row
+@out:
+    ldx cur
+    rts
+.endproc
+
+; a player going into a pipe: first to the middle of one that stands, then in, a pixel at a time and all the way
 .proc warp_slide
+    lda warp_t
+    cmp #4
+    bcs @stay                   ; (a door)
+    cmp #2
+    bcs @half
+    lda a_timer,x
+    cmp #32
+    bcc @sink
+    lda a_xl,x
+    cmp warp_c
+    beq @stay
+    lda a_xh,x
+    sbc warp_c+1
+    bcs :+
+    jsr @right
+    lda a_xl,x
+    cmp warp_c
+    bne @right
+@stay:
+    rts
+:   jsr @left
+    lda a_xl,x
+    cmp warp_c
+    bne @left
+    rts
+@sink:
+    lda p_pow,x                 ; the big one has twice as far to go
+    bne @go
+@half:
+    lda a_timer,x
+    cmp #32
+    bcs @stay
+    lsr
+    bcs @stay
+@go:
     lda warp_t
     beq @down
     cmp #1

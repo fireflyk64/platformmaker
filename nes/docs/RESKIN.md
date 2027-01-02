@@ -100,7 +100,7 @@ bottom line of its box.
 
 | Size | Frames |
 |---|---|
-| 16 x 16 | `GOOMBA1 GOOMBA2 GOOMBA_FLAT SHELL SPINY1 SPINY2 BUZZY1 BUZZY2 CHEEP1 CHEEP2 BLOOPER1 BLOOPER2 BULLET PODOBOO BOO MUSH FLOWER STAR ONEUP POISON VINEHEAD` |
+| 16 x 16 | `GOOMBA1 GOOMBA2 GOOMBA_FLAT SHELL SPINY1 SPINY2 BUZZY1 BUZZY2 CHEEP1 CHEEP2 BLOOPER1 BLOOPER2 BULLET PODOBOO BOO MUSH FLOWER STAR ONEUP POISON VINEHEAD FLAG` |
 | 16 x 32 | `KOOPA1 KOOPA2 KOOPAR1 KOOPAR2 PKOOPA1 PKOOPA2 PIRANHA1 PIRANHA2 BRO1 BRO2 LAKITU` |
 | 32 x 16 | `WING1 WING2` |
 | 32 x 32 | `THWOMP` |
@@ -108,11 +108,15 @@ bottom line of its box.
 
 The names are the PC editor's object names; in the console's editor `GOOMBA` is the brush `WALKER`, `KOOPA` is
 `TURTLE`, `KOOPAR` the red one, `BUZZY` is `CRAB`, `WING` the `HOPPER`, `BRO` the `THROWER`, `THWOMP` the
-`CRUSHER`, `BOO` the `GHOST`. A frame keeps the size it has: a 16 x 16 creature cannot become 32 wide this way.
+`CRUSHER`, `BOO` the `GHOST`. `GOOMBA_FLAT` is
+the walker once stomped (the game squashes `GOOMBA1` for a moment before it). `FLAG` hangs from the goal pole and slides
+down it: its right edge is on the pole. A frame keeps the size it has: a 16 x 16 creature cannot become 32 wide this way.
 `palette` is the sprite palette the frame is drawn with (0 to 3, see Colours); leave it out to keep it.
 
 **Small sprites**: `BALL` (the fire ball and the fire bars), `SPARK`, `HAMMER`, `PLAT` (a piece of a lift),
-`BRICKBIT`, `COINSM` (the coin out of a block), `CURSOR` (a corner of the editor's cursor).
+`BRICKBIT`, `COINSM` (the coin out of a block), `CURSOR` (a corner of the editor's cursor). `MASK` is not seen: it is
+a solid square that hides the part of a player who is already inside a pipe. Keep all its pixels one colour, and give
+it a palette where that colour is black.
 
 **Cells** (`cells.names`) are the 16 x 16 blocks levels are made of: `GROUND_TOP`, `GROUND`, `BRICK`, `Q_COIN`,
 `PIPE_TL` and so on, and the terrain cells `T<column>_<row>` named after their slot in the PC tileset. Cells

@@ -522,6 +522,147 @@ init_vxl:
 init_vxh:
     .byte 0, $FF, $FF, $FF, $FF, $FF, 0, $FF, $FF, 0, $FF, 0, 0, 0, 0, 0, $FF, 0, 0, 0, 0, $FF, 0, 0, 0, 0, 0
 
+; cell (gx, gy) is the top of a goal pole: its flag hangs there
+.proc flag_seen
+    lda gx
+    sta flag_x
+    lda gx+1
+    sta flag_x+1
+    lda gy
+    sta flag_y
+    lda gy+1
+    sta flag_y+1
+    ldy #4
+:   asl flag_x
+    rol flag_x+1
+    asl flag_y
+    rol flag_y+1
+    dey
+    bne :-
+    lda flag_x                  ; its right edge on the pole, its top under the knob
+    sec
+    sbc #8
+    sta flag_x
+    bcs :+
+    dec flag_x+1
+:   lda flag_y
+    clc
+    adc #10
+    sta flag_y
+    bcc :+
+    inc flag_y+1
+:   lda #1
+    sta flag_on
+    rts
+.endproc
+.proc flag_draw
+    lda flag_on
+    beq @out
+    lda flag_x
+    sec
+    sbc camx
+    sta scrx
+    lda flag_x+1
+    sbc camx+1
+    bne @out
+    lda scrx
+    cmp #249
+    bcs @out
+    lda flag_y
+    sec
+    sbc camy
+    sta scry
+    lda flag_y+1
+    sbc camy+1
+    bne @out
+    lda scry
+    cmp #VIEW_H
+    bcs @out
+    lda #EF_FLAG
+    sta spr_f
+    lda #0
+    sta spr_attr
+    jmp draw16
+@out:
+    rts
+.endproc
+; the goal is reached: how far down the pole goes
+.proc flag_foot
+    lda flag_on
+    beq @out
+    lda flag_x
+    clc
+    adc #8
+    sta gx
+    lda flag_x+1
+    adc #0
+    sta gx+1
+    lda flag_y
+    sta gy
+    lda flag_y+1
+    sta gy+1
+    ldy #4
+:   lsr gx+1
+    ror gx
+    lsr gy+1
+    ror gy
+    dey
+    bne :-
+    lda gy                      ; (no further up than the cells that are loaded)
+    cmp win_top
+    lda gy+1
+    sbc win_top+1
+    bcs :+
+    mov16 gy, win_top
+:   lda #16
+    sta sp_n
+@down:
+    jsr get_cell
+    cmp #C_POLE
+    beq :+
+    cmp #C_POLE_TOP
+    bne @foot
+:   inc gy
+    dec sp_n
+    bne @down
+@foot:
+    lda gy
+    sta flag_end
+    lda #0
+    ldy #4
+:   asl flag_end
+    rol
+    dey
+    bne :-
+    sta flag_end+1
+    lda flag_end                ; it stops over the head of a big hero at the foot
+    sec
+    sbc #48
+    sta flag_end
+    bcs @out
+    dec flag_end+1
+@out:
+    rts
+.endproc
+; two pixels further down, as the hero slides
+.proc flag_lower
+    lda flag_on
+    beq @out
+    lda flag_y
+    cmp flag_end
+    lda flag_y+1
+    sbc flag_end+1
+    bcs @out
+    lda flag_y
+    clc
+    adc #2
+    sta flag_y
+    bcc @out
+    inc flag_y+1
+@out:
+    rts
+.endproc
+
 .proc spawn_scan_col
     mov16 gx, fc_x
     mov16 gy, win_top
@@ -534,9 +675,14 @@ init_vxh:
     jsr win_row
     ldy dc_slot
     lda (wp),y
+    cmp #C_POLE_TOP
+    beq @flag
     cmp #SPAWN_BASE
     bcc @next
     jsr spawn_from_cell
+    jmp @next
+@flag:
+    jsr flag_seen
 @next:
     inc16 gy
     dec sp_n
@@ -559,9 +705,14 @@ init_vxh:
     and #31
     tay
     lda (wp),y
+    cmp #C_POLE_TOP
+    beq @flag
     cmp #SPAWN_BASE
     bcc @next
     jsr spawn_from_cell
+    jmp @next
+@flag:
+    jsr flag_seen
 @next:
     inc16 gx
     dec sp_n
@@ -1316,6 +1467,30 @@ walk_back:                      ; by type (1..8): does it turn round at an edge?
     jmp a_remove
 :   lda #2
     sta spr_attr
+    lda a_timer,x
+    cmp #24
+    bcc @flat
+    ; the first moments: pressed down.  The upper half of his picture sinks in front of the lower one
+    ldy #3
+    cmp #27
+    bcs :+
+    ldy #6
+:   sty t7
+    lda oam_i
+    sta t6
+    lda #EF_GOOMBA1
+    jsr a_draw
+    ldy t6
+    cpy oam_i
+    beq @out                    ; (not drawn)
+    lda oam,y
+    clc
+    adc t7
+    sta oam,y
+    sta oam+4,y
+@out:
+    rts
+@flat:
     lda #EF_GOOMBA_FLAT
     jmp a_draw
 .endproc

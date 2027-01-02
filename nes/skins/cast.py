@@ -100,8 +100,12 @@ def gumdrop(step):                                                     # the wal
     p.box(2 + f, 13, 6 + f, 15, 3); p.box(10 - f, 13, 14 - f, 15, 3)
     q = Pic(16, 16); q.a = (p.a == 3).astype(int) * 3; q.outline(); p.a[13:][q.a[13:] == 1] = np.where(p.a[13:][q.a[13:] == 1] == 0, 1, p.a[13:][q.a[13:] == 1])
     eyes(p, 5, 5, 4, 4); p.box(6, 10, 11, 11, 1); p.dots(3, (4, 4), (5, 3)); return p.rows()
-def gum_flat():
-    p = Pic(16, 16); p.ell(8, 13.5, 6.8, 2.6); p.a[15:] = 0; p.outline(); p.dots(1, (4, 12), (6, 12), (5, 13), (10, 12), (12, 12), (11, 13)); p.dots(3, (3, 14), (12, 14), (8, 11)); return p.rows()
+def gum_flat():                                                         # stomped: a puddle with its eyes screwed up, feet out at the sides
+    return ["................"] * 10 + ["....11111111....", "..112222222211..", ".12332222223321.", "1222233223322221", "1333112112113331", ".11111111111111."]
+def pennant():                                                          # the goal's flag: its point to the left, its right edge on the pole
+    p = Pic(16, 16)
+    for y in range(1, 14): p.box(1 + abs(y - 7) * 2, y, 15, y + 1)
+    p.outline(); p.ell(11, 7.5, 2.3, 2.3, 3); return p.rows()
 def spiral(p, cx, cy, r, body, line):
     p.ell(cx, cy, r, r, body); q = np.hypot(p.x - cx, p.y - cy); t = np.arctan2(p.y - cy, p.x - cx)
     return p.put((q < r - .6) & (((q - t / (2 * np.pi) * 2.9) % 2.9) < 1.05), line)
@@ -134,10 +138,10 @@ def crab(step):
     p = Pic(16, 16); p.ell(8, 10, 5, 4); p.ell(2.5, 6 + step, 2, 2.4); p.ell(13.5, 7 - step, 2, 2.4); p.box(2, 8, 4, 11); p.box(12, 8, 14, 11)
     for x in (4, 7, 10): p.box(x + step, 13, x + 1 + step, 15)
     p.outline(); p.dots(1, (2, 5 + step), (13, 6 - step)); eyes(p, 5, 7, 4, 3); p.box(6, 11, 10, 12, 3); return p.rows()
-def winged(step):                                                      # the gumdrop with wings, 32 wide
-    p = Pic(32, 16); h = 5 if step == 0 else 10
+def winged(step):                                                      # the gumdrop with wings, 32 wide; each wing in its own 8 columns,
+    p = Pic(32, 16); h = 5 if step == 0 else 10                        # so that the body is the walker's own tiles
     for c in (5, 27): p.ell(c, h, 4.4, 3.4, 3); p.ell(c + (2 if c < 16 else -2), h + 1.5, 3, 2.6, 3)
-    p.outline(); p.box(3, h, 8, h + 1, 1); p.box(24, h, 29, h + 1, 1); g = Pic(16, 16); g.a = np.array(gumdrop(0)); return p.on(g, 8).rows()
+    p.outline(); p.box(3, h, 8, h + 1, 1); p.box(24, h, 29, h + 1, 1); p.a[:, 8:24] = 0; g = Pic(16, 16); g.a = np.array(gumdrop(0)); return p.on(g, 8).rows()
 def nibbler(bite):                                                     # lives in the pipes: a striped eel
     p = Pic(16, 32); p.box(5, 16, 11, 32); p.ell(8, 9, 6, 6.4)
     if bite: p.tri((8, 7), (0, -2), (16, -2), 0)
@@ -209,12 +213,12 @@ SPRITES = {
     "PKOOPA1": (snail(0, False, 1), V), "PKOOPA2": (snail(0, False, 2), V), "SPINY1": (prickle(0), Y), "SPINY2": (prickle(1), Y), "BUZZY1": (crab(0), V), "BUZZY2": (crab(1), V),
     "PIRANHA1": (nibbler(False), Y), "PIRANHA2": (nibbler(True), Y), "CHEEP1": (fish(0), Y), "CHEEP2": (fish(1), Y), "BLOOPER1": (jelly(0), V), "BLOOPER2": (jelly(1), V),
     "BULLET": (bee(), Y), "PODOBOO": (ember(), O), "BRO1": (mole(False), V), "BRO2": (mole(True), V), "LAKITU": (pilot(), Y), "THWOMP": (bell(), Y), "BOO": (wisp(), V), "BOSS1": (king(), V),
-    "MUSH": (honey(), Y), "FLOWER": (pepper(), O), "STAR": (sun(), Y), "ONEUP": (clover(), G), "POISON": (badberry(), V), "VINEHEAD": (sprout(), G)}
+    "MUSH": (honey(), Y), "FLOWER": (pepper(), O), "STAR": (sun(), Y), "ONEUP": (clover(), G), "POISON": (badberry(), V), "VINEHEAD": (sprout(), G), "FLAG": (pennant(), G)}
 SMALL = {
     "BALL": (["..1111..", ".122221.", "12333221", "12332221", "12322221", "12222221", ".122221.", "..1111.."], O), "SPARK": (["...3....", ".3.3.3..", "..333...", "3333333.", "..333...", ".3.3.3..", "...3....", "........"], Y),
     "HAMMER": ([".11..11.", "1331133 1".replace(" ", "")[:8], "13311331", ".133331.", "..1331..", "..1331..", "..1331..", "...11..."], Y), "PLAT": (["11111111", "13333331", "12222221", "11111111", ".1....1.", "..1..1..", "...11...", "........"], Y),
     "BRICKBIT": (["........", ".11111..", ".12231..", ".12221..", ".11111..", "........", "........", "........"], O), "COINSM": (["..1111..", ".122321.", ".122321.", ".122321.", ".122321.", ".122321.", ".122321.", "..1111.."], Y),
-    "CURSOR": (["1111111.", "1333331.", "1311111.", "131.....", "131.....", "131.....", "111.....", "........"], O)}
+    "MASK": (["1" * 8] * 8, Y), "CURSOR": (["1111111.", "1333331.", "1311111.", "131.....", "131.....", "131.....", "111.....", "........"], O)}
 def apply(s):
     for n, p in PALETTES.items(): s.set_sprite_palette(n, p)
     s.set_hero_colours(0, [0x0F, 0x15], fire=True); s.set_hero_colours(1, [0x0F, 0x1C], fire=True)

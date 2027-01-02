@@ -64,3 +64,10 @@ p_ad:     .res 2
 p_as:     .res 2        ; the step of the walk, run or stroke he is at,
 p_throw:  .res 2        ; frames left of throwing a fire ball
 p_grow:   .res 2        ; ... and of growing
+p_slide:  .res 2        ; sliding down the goal pole
+warp_e:   .res 2        ; the pipe being gone into: where its mouth is (y, or x if it lies on its side),
+warp_c:   .res 2        ; x of a player in the middle of it
+flag_on:  .res 1        ; a goal pole has been seen: its flag's place and, once the goal is reached, the foot of the pole
+flag_x:   .res 2
+flag_y:   .res 2
+flag_end: .res 2

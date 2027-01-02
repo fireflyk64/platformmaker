@@ -402,6 +402,18 @@ for name, sn, fr in ENEMY_FRAMES:
     pn, rows, _ = fit(spr(sn, fr), SPR_PALS)
     frame_no[name] = len(frames); frames.append(dict(pal=pn, up=255, wide=255, tiles=[0, 0, 0, 0], name=name))
     pending.append((frame_no[name], blocks(rows), pn))
+# the goal pole's flag, in crimson and gold: the PC game's is a hanging cloth, this is a pennant that comes down the pole
+def pennant(h=15):
+    """a triangle: upright along the pole at its right edge, its point to the left"""
+    g = [[0] * 16 for _ in range(16)]; mid = h // 2
+    for y in range(h):
+        x0 = round(abs(y - mid) * 2)
+        for x in range(x0, 16): g[y][x] = 2 if x < x0 + 2 or x == 15 else 1
+        if abs(y - mid) <= 2:
+            for x in range(9 + abs(y - mid), 14 - abs(y - mid)): g[y][x] = 2
+    return g
+frame_no["FLAG"] = len(frames); frames.append(dict(pal=3, up=255, wide=255, tiles=[0, 0, 0, 0], name="FLAG"))
+pending.append((frame_no["FLAG"], {(0, 0): pennant()}, 3))
 for no, bl, pn in pending:
     cols = sorted({c for c, _ in bl}); top = max(lv for _, lv in bl)
     first = {}
@@ -432,6 +444,7 @@ small = {  # name -> (tile rows, palette)
     "BALL": from_spr("fireball", (4, 4, 12, 12)), "SPARK": ([[2 if v else 0 for v in row] for row in SPARK], 3), "HAMMER": from_spr("hammer2", (0, 0, 8, 8)),
     "PLAT": from_spr("platform", (16, 0, 24, 8)), "BRICKBIT": from_spr("shard", (0, 0, 8, 8)),
     "COINSM": from_spr("coin", (4, 4, 12, 12)), "CURSOR": (CURSOR, 2),
+    "MASK": ([[1] * 8] * 8, 2),          # solid: hides what of a player is inside a pipe (src/player.s, warp_mask)
 }
 small_tiles = {n: en.add(g, dedupe=False) for n, (g, _) in small.items()}
 print("creature and item sprite tiles: %d of %d (%d frames and parts)" % (len(en.tiles), en.size, len(frames)))

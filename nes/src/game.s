@@ -229,6 +229,7 @@ hud_text:
     ldx #1
     jsr player_update
     jsr actors_update
+    jsr flag_draw
     jsr hud_tick
     lda play_exit
     beq :+
@@ -283,6 +284,7 @@ hud_text:
     sta snd_song_req
     lda #200
     sta end_t
+    jsr flag_foot
 @f: jsr hide_sprites
     ldx #1
 @p: lda a_type,x
@@ -298,6 +300,8 @@ hud_text:
     dex
     bpl @p
     jsr actors_update
+    jsr flag_lower
+    jsr flag_draw
     jsr wait_frame
     dec end_t
     bne @f
@@ -319,6 +323,10 @@ hud_text:
     beq @same
     sta cur_sec
     jsr section_open
+    lda #0
+    sta flag_on
+    sta p_slide
+    sta p_slide+1
     jsr ml_clear
     jsr clear_nt
     jsr hud_draw
