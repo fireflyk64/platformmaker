@@ -10,7 +10,7 @@ const FIRST = 3, A = 16 + FIRST * 8192, Z = A + L.LEVEL_BANKS * 8192;
 const code = {}, cls = {}, name = {}; for (const c of tiles.cells) { code[c.name] = c.code; cls[c.code] = c.cls; name[c.code] = c.name; }
 const FLOOR = new Set(["SOLID", "BLOCK", "BRICK", "ICE", "TOP"]), LONG = 7, APART = 11, CLEAR = 2;
 const files = L.unpackRom(rom.subarray(A, Z), FIRST, tiles.font); let added = 0, where = [];
-const ASIS = new Set(["THE TOWER", "THE GREAT HALL"]);              // made with their creatures where they should be
+const ASIS = new Set(["TOWER AND HALL"]);              // made with their creatures where they should be
 for (const f of files) f.sections.forEach((s, si) => {
   if (ASIS.has(f.name)) return;
   if (s.flags & 1) return;                                            // under water nobody walks

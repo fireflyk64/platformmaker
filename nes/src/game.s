@@ -103,8 +103,6 @@ EXIT_START = 6                  ; w_exit: stand exactly in the cell (level start
 :   pha
     tax
     jsr bd_open
-    lda #CHR_CELLS
-    sta chr_view
     pla
     pha
     lsr

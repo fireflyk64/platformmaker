@@ -614,6 +614,10 @@ for i, s in enumerate(terrain_brushes): BRUSH_LABEL[own[s]] = "TERRAIN %d" % (i 
 # the editor shows the brush's picture in its status line, where the cells' page is not: a page of the brushes'
 # tiles, which is behind tiles 128.. while the status line is drawn (src/kernel.s)
 CHR_BRUSH = 8
+# Other copies of the cells' page, each followed by its copy of the brushes': for backdrops whose see-through cells are to
+# have another colour behind them than the screen's (tools/skin.py see_through).  Noir needs none of them.
+CHR_ALT, ALT_PAGES = 92, 4
+assert max(max(p) for p in HERO_PAGES) < CHR_ALT
 brushpage = Page(128, BLANK8)
 brush_rec = []
 for n in EDPAL:
@@ -632,6 +636,7 @@ def table(name, vals, per=16):
     return s
 
 N = T.NCELL
+assert len({c[0] for c in CELLS}) == len(CELLS), "two cells with one code"
 cls = [0] * N; arg = [0] * N; tl = [0] * N; tr = [0] * N; bl = [0] * N; br = [0] * N; pal = [0] * N; isbd = [1] * N
 for code in range(T.SPAWN, T.SPAWN + 0x1B): cls[code] = T.CL["SPAWN"]
 inc = "; made by tools/art.py from tools/tiles.py and the PC game's art: do not edit\n"
@@ -655,6 +660,7 @@ for k, nm in enumerate(("tl", "tr", "bl", "br", "pal")): inc += table("brush_" +
 inc += ".endmacro\n"
 inc += ".macro THEME_TABLES\n"
 for k in ("bank", "hi", "wmask", "shift", "h", "repeat", "chr"): inc += table("theme_" + k, [r[k] for r in theme_rec])
+inc += table("theme_cells", [CHR_CELLS] * len(theme_rec))
 inc += table("theme_pal", [v for r in theme_rec for v in r["pal"]])
 inc += ".endmacro\n"
 open(os.path.join(OUT, "tiles.inc"), "w").write(inc)
@@ -688,6 +694,8 @@ json.dump(dict(font=FONT_ORDER, labels={LABELS[k]: t for k, t in label_tiles.ite
                hero_pages=HERO_PAGES, hero_spare=[[EN_SPARE[0], 0x3F], [0x70, 0x7F]], creature_tiles=[en_no(i) for i in range(en.size)],
                themes=[dict(name=n, w=b["W"], h=b["H"], bank=r["bank"], addr=r["hi"] << 8, chr_page=r["chr"])
                        for (n, f), b, r in zip(THEMES, bd, theme_rec)],
+               brush_page=CHR_BRUSH, brushes=len(EDPAL), alt_pages=[CHR_ALT + 4 * i for i in range(ALT_PAGES)],
+               see_through=["COIN"] + [n for c, n, k, a, g in CELLS if k in ("SPRING", "GOAL", "CHECK", "AXE", "CLIMB") or (k == "AIR" and g and n not in ("WINDOW", "WATER_TOP"))],
                nes_rgb=NESPAL),
           open(os.path.join(OUT, "skin_art.json"), "w"))
 

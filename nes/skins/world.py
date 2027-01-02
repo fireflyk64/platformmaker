@@ -135,5 +135,5 @@ def apply_brushes(s, label_file, editor_palette):
             want = [s._bg_read(s.rom[s._table("cells", q, k)]) for q in ("tl", "tr", "bl", "br")]
             if len(set(want) - set(tiles)) + len(tiles) <= 64: got = [tiles.setdefault(d, 0x80 + len(tiles)) for d in want]; pal = s.rom[s._table("cells", "pal", k)] & 3
         for q, t in zip(("tl", "tr", "bl", "br"), got): s.rom[at("brush_" + q) + i] = t
-        old = s.rom[at("brush_pal") + i]; s.rom[at("brush_pal") + i] = (old & ~3) | pal if pal else old
+        old = s.rom[at("brush_pal") + i]; s.rom[at("brush_pal") + i] = (old & ~0x0C) | pal << 2 if pal else old
     for d, t in tiles.items(): s.rom[base + 16 * (t - 0x80):base + 16 * (t - 0x80) + 16] = d

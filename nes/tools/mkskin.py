@@ -52,7 +52,11 @@ out = dict(
         tables={k: at("cell_" + k) for k in ("tl", "tr", "bl", "br", "pal", "bd")},
         tiles=art["cell_tiles"] + art["ext_tiles"], own_tiles=art["cell_tiles"], offset=chr0 + 2 * 0x400,
         # tiles own_tiles.. of the background are in every backdrop's page, so each is written once per backdrop
-        shared_offsets=[chr0 + t["chr_page"] * 0x400 for t in art["themes"]]),
+        shared_offsets=[chr0 + t["chr_page"] * 0x400 for t in art["themes"]],
+        # cells with a see-through part, the coin first, and the other copies of the cells' and the brushes' pages (see_through())
+        see_through=art["see_through"], page_of_theme=at("theme_cells"),
+        alt=[dict(page=p, cells=chr0 + p * 0x400, brushes=chr0 + (p + 2) * 0x400) for p in art["alt_pages"]],
+        brushes=dict(count=art["brushes"], offset=chr0 + art["brush_page"] * 0x400, tables={k: at("brush_" + k) for k in ("tl", "tr", "bl", "br", "pal")})),
     sprites=dict(
         offset=chr0 + 4 * 0x400,
         # small, big: where each pose's tiles begin (4 or 8 in a row), once for player 1's pages and once for player 2's;

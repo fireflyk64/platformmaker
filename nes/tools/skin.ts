@@ -27,7 +27,9 @@ export interface Manifest {
   rom: { size: number; sha1: string };
   nes_rgb: [number, number, number][];
   font: { chars: string; offset: number };
-  cells: { names: Record<string, number>; count: number; tables: Tables; tiles: number; own_tiles: number; offset: number; shared_offsets: number[] };
+  cells: { names: Record<string, number>; count: number; tables: Tables; tiles: number; own_tiles: number; offset: number; shared_offsets: number[];
+    see_through: string[]; page_of_theme: number; alt: { page: number; cells: number; brushes: number }[];
+    brushes: { count: number; offset: number; tables: Tables } };
   sprites: {
     offset: number; 
     hero: { frames: string[]; borrow: Record<string, string[]>; cycles: string[]; small: number[][]; big: number[][]; show: number; steps: number };
@@ -267,6 +269,112 @@ export class Skin {
     for (const [i, data] of tiles.values()) this.put(b.tiles_offset + 16 * i, data);
     for (const [i, p] of pieces.values()) for (let q = 0; q < 4; q++) this.rom[b.offset + 256 * q + i] = b.first_tile + p[q];
     this.put(b.offset + 1024, cells);
+  }
+
+  /** Call this last, when the cells, backdrops and colours are in.  The console has one layer behind the sprites, so the
+   *  see-through part of a coin shows the screen's one ground colour, not the backdrop: a black box on a grey wall.  Where a
+   *  backdrop is mostly another colour, and the coin's palette has an entry to spare (one that only repeats the ground
+   *  colour), that entry becomes the backdrop's commonest colour, and the see-through cells of that palette get it behind
+   *  them; the coins in rooms filled with the dark wall keep the ground colour.  Returns {theme: colour} for those changed. */
+  seeThrough(): Record<string, number> {
+    const c = this.m.cells, rom = this.rom, themePal = this.m.palettes.theme;
+    const T = (k: string, i: number) => rom[this.table("cells", k, i)];
+    const cells = Array.from({ length: c.count }, (_, i) => i).filter((i) => T("bd", i) === 0), coin = c.names.COIN;
+    const pixels = (at: number) => Array.from({ length: 64 }, (_, n) => ((rom[at + (n >> 3)] >> (7 - (n & 7))) & 1) | (((rom[at + 8 + (n >> 3)] >> (7 - (n & 7))) & 1) << 1));
+    const tileAt = (t: number) => this.bgOffsets(t)[0];
+    // for each theme: the colour its backdrop has most of, and for palettes 1..3 the entry to spare (0: none)
+    const themes: { t: number; most: number; spare: number[] }[] = [];
+    this.m.backdrops.forEach((b, t) => {
+      const pal = rom.slice(themePal + 16 * t, themePal + 16 * t + 16), seen: number[] = new Array(64).fill(0), tiles = new Map<number, number>();
+      for (let n = 0; n < b.w * b.h; n++)
+        for (let q = 0; q < 4; q++) { const v = rom[b.offset + 256 * q + rom[b.offset + 1024 + n]]; tiles.set(v, (tiles.get(v) ?? 0) + 1); }
+      for (const [n, times] of tiles) {
+        const at = n >= b.first_tile ? b.tiles_offset + 16 * (n - b.first_tile) : n >= c.own_tiles ? c.shared_offsets[t] + 16 * (n - c.own_tiles) : c.offset + 16 * n;
+        for (const v of pixels(at)) seen[pal[v] & 63] += times;
+      }
+      const most = seen.indexOf(Math.max(...seen)), spare = [0, ...[1, 2, 3].map((p) => [1, 2, 3].find((k) => pal[4 * p + k] === pal[0]) ?? 0)];
+      if (most !== pal[0] && spare[T("pal", coin) & 3]) themes.push({ t, most, spare });
+    });
+    if (!themes.length) return {};
+    const kinds = [...new Set(themes.map((s) => s.spare.join()))].sort().map((s) => s.split(",").map(Number));
+    // what becomes of a tile's pixels in a cell of palette p: the spare colour was the ground colour, so it is 0 now,
+    // and 0 becomes the spare colour if the cell is one to see through
+    const turned = (at: number, p: number, see: boolean, kind: number[], on: Set<number>) => {
+      const k = on.has(p) ? kind[p] : 0;
+      return pixels(at).map((v) => (!k ? v : v === 0 ? (see ? k : 0) : v === k ? 0 : v));
+    };
+    /** every tile in use -> what it becomes, in each kind of theme -> the cells' corners that want it so */
+    const sorts = (see: Set<number>) => {
+      const on = new Set(cells.filter((i) => see.has(i)).map((i) => T("pal", i) & 3)), out = new Map<number, Map<string, [string, number][]>>();
+      for (const s of [false, true]) // (the plain ones first: they keep the tile's number)
+        for (const i of cells) {
+          if (see.has(i) !== s) continue;
+          for (const q of QUARTERS) {
+            const t = T(q, i), w = kinds.map((k) => turned(tileAt(t), T("pal", i) & 3, s, k, on).join("")).join();
+            if (!out.has(t)) out.set(t, new Map());
+            const m = out.get(t)!;
+            if (!m.has(w)) m.set(w, []);
+            m.get(w)!.push([q, i]);
+          }
+        }
+      return { on, out };
+    };
+    const room = (see: Set<number>) => {
+      const { out } = sorts(see);
+      return c.tiles - new Set([0, ...out.keys()]).size - [...out.values()].reduce((n, w) => n + w.size - 1, 0);
+    };
+    const see = new Set([coin]);
+    while (room(see) < 0) { // the coin must have its tiles: let the two most alike be one
+      const use = [...new Set(cells.flatMap((i) => QUARTERS.map((q) => T(q, i))))].sort((a, b) => a - b), px = use.map((t) => pixels(tileAt(t)));
+      let best = [99, 0, 0];
+      for (let a = 0; a < use.length; a++)
+        for (let b = a + 1; b < use.length; b++) {
+          const d = px[a].reduce((n, v, i) => n + (v !== px[b][i] ? 1 : 0), 0);
+          if (d < best[0]) best = [d, use[a], use[b]];
+        }
+      if (best[0] > 4) throw new Error("no background tiles left for coins with the wall behind them");
+      for (const i of cells) for (const q of QUARTERS) if (T(q, i) === best[2]) rom[this.table("cells", q, i)] = best[1];
+    }
+    for (const n of c.see_through) { // the others as far as the tiles go
+      const i = c.names[n];
+      if (cells.includes(i) && !see.has(i) && room(new Set([...see, i])) >= 0) see.add(i);
+    }
+    const { on, out } = sorts(see), used = new Set([0, ...out.keys()]), become = new Map<number, string[]>();
+    for (const t of [...out.keys()].sort((a, b) => a - b))
+      [...out.get(t)!].forEach(([w, who], n) => {
+        let to = t;
+        if (n) {
+          to = Array.from({ length: c.tiles }, (_, i) => i).find((v) => !used.has(v))!;
+          used.add(to);
+          const data = rom.slice(tileAt(t), tileAt(t) + 16);
+          for (const o of this.bgOffsets(to)) this.put(o, data);
+          for (const [q, i] of who) rom[this.table("cells", q, i)] = to;
+        }
+        become.set(to, w.split(","));
+      });
+    const raw = (v: ArrayLike<number | string>) => tileBytes(Array.from({ length: 8 }, (_, y) => Array.from({ length: 8 }, (_, x) => Number(v[8 * y + x]))), 0, 0);
+    const pages: string[] = [], changed: Record<string, number> = {};
+    for (const { t, most, spare } of themes) {
+      const n = kinds.findIndex((k) => k.join() === spare.join()), key = [1, 2, 3].map((p) => (on.has(p) ? spare[p] : 0)).join();
+      if (!pages.includes(key)) {
+        if (pages.length === c.alt.length) throw new Error("too many kinds of themes");
+        const alt = c.alt[pages.length], br = c.brushes, want = new Map<number, Set<number>>();
+        pages.push(key);
+        this.put(alt.cells, rom.slice(c.offset, c.offset + 16 * c.own_tiles));
+        for (const [v, w] of become) if (v < c.own_tiles) this.put(alt.cells + 16 * v, raw(w[n]));
+        // the brushes' pictures stand on the status line, which has the ground colour
+        this.put(alt.brushes, rom.slice(br.offset, br.offset + 2048));
+        for (let i = 0; i < br.count; i++)
+          for (const q of QUARTERS) { const v = rom[br.tables[q] + i]; want.set(v, (want.get(v) ?? new Set()).add((rom[br.tables.pal + i] >> 2) & 3)); }
+        for (const [v, ps] of want)
+          if (v >= 128 && ps.size === 1) this.put(alt.brushes + 16 * (v - 128), raw(turned(br.offset + 16 * (v - 128), [...ps][0], false, spare, on)));
+      }
+      rom[c.page_of_theme + t] = c.alt[pages.indexOf(key)].page;
+      for (const [v, w] of become) if (v >= c.own_tiles) this.put(c.shared_offsets[t] + 16 * (v - c.own_tiles), raw(w[n]));
+      for (const p of on) if (spare[p]) rom[themePal + 16 * t + 4 * p + spare[p]] = most;
+      changed[this.m.backdrops[t].name] = most;
+    }
+    return changed;
   }
 
   // ------------------------------------------------------------ tunes

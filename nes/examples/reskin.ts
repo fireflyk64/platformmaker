@@ -95,5 +95,8 @@ s.setSfx("COIN", {
   noise: [[2, 6], [2, 3]], // [period, volume]
 });
 
+// ---- last of all: coins get the backdrop's commonest colour behind them, where there is a palette entry to spare
+s.seeThrough();
+
 writeFileSync(outPath, s.rom);
 console.log("wrote", outPath);

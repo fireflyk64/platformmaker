@@ -123,6 +123,7 @@ CELLS = [
     (0x78, "MUSHROOM", "SPAWN", 0, None),
     (0x79, "ONEUP", "SPAWN", 0, None),
     (0x7A, "PIRANHA_DOWN", "SPAWN", 0, None),
+    (0xBE, "COIN_DARK", "COIN", 0, SP("coin")),        # a coin in a room filled with the dark wall (WINDOW): see tools/skin.py see_through
     (0xBF, "LINK", "AIR", 0, None),
 ]
 BYNAME = {c[1]: c[0] for c in CELLS}

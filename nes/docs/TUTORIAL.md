@@ -169,7 +169,7 @@ In the order SELECT steps through them.
 | `CHECKPOINT`, `GOAL POLE`, `AXE`, `START` | Section 6. |
 | `CANNON`, `CASTLE BLOCK` | Solid blocks with their own look. |
 | `BUSH`, `CLOUD PICTURE`, `TREE TOP`, `TREE TRUNK`, `GRASS`, `FLOWERS`, `FENCE`, `PINE`, `CACTUS`, `SIGN`, `WALL PICTURE`, `BATTLEMENT` | Scenery: nothing touches it. Seven of these have no picture on the console yet (`BUSH`, `CACTUS`, `PINE`, `SIGN`, `TREE TOP`, `TREE TRUNK` and the mushroom scenery of PC levels); they are kept in the level and show in the PC editor. |
-| `DARK WALL` | Plain dark: fill a closed room with it and the backdrop does not show, not even where a coin was taken. Good for cellars (`THE GREAT HALL` has one). |
+| `DARK WALL` | Plain dark: fill a closed room with it and the backdrop does not show, not even where a coin was taken. Good for cellars (`TOWER AND HALL` has one). Put the wall in first, then the coins: a coin under it gets the same dark behind it. |
 | `WALKER`, `TURTLE`, `RED TURTLE`, `HOPPER`, `HOP TURTLE`, `FLY TURTLE`, `CRAB`, `SPIKY` | Creatures that walk, hop or fly. A turtle leaves a shell that can be kicked; the red one turns round at an edge; the crab's shell does not burn; the spiky one cannot be jumped on. |
 | `PIPE PLANT` | Put it on a pipe's mouth. It stays down while a player stands on or beside the pipe. |
 | `FISH`, `SQUID` | For water. |

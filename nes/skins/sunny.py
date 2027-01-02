@@ -9,5 +9,6 @@ if __name__ == "__main__":
     cast.apply(s); world.apply_cells(s)
     world.apply_brushes(s, os.path.join(NES, "build/game.lbl"), json.load(open(os.path.join(NES, "build/tiles.json")))["editor_palette"])
     sky.apply(s); tunes.apply(s)
+    print("coins with the wall behind them:", ", ".join("%s $%02X" % (t, c) for t, c in s.see_through().items()))
     out = os.path.join(NES, "build/sunny.nes"); open(out, "wb").write(s.rom)
     subprocess.run([os.environ.get("NODE", "node"), os.path.join(HERE, "critters.js"), out, out], check=True); print("build/sunny.nes")

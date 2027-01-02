@@ -88,5 +88,8 @@ s.set_sfx("JUMP", pulse=[(300 + 45 * i, 12 - i, 1) for i in range(10)])         
 s.set_sfx("COIN", pulse=[(988, 12, 2)] * 4 + [(1319, 12 - i, 2) for i in range(12)],
           noise=[(2, 6), (2, 3)])                                                       # (period, volume)
 
+# ---- last of all: coins get the backdrop's commonest colour behind them, where there is a palette entry to spare
+s.see_through()
+
 open(out_path, "wb").write(s.rom)
 print("wrote", out_path)

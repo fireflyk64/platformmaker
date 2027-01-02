@@ -200,6 +200,91 @@ class Skin:
             for q in range(4): self.rom[b["offset"] + 256 * q + i] = b["first_tile"] + p[q]
         self._put(b["offset"] + 1024, bytes(cells))
 
+    def see_through(self):
+        """Call this last, when the cells, backdrops and colours are in.  The console has one layer behind the sprites, so
+        the see-through part of a coin shows the screen's one ground colour, not the backdrop: a black box on a grey wall.
+        Where a backdrop is mostly another colour, and the coin's palette has an entry to spare (one that only repeats
+        the ground colour), that entry becomes the backdrop's commonest colour, and the see-through cells of that
+        palette get it behind them; the coins in rooms filled with the dark wall keep the ground colour.  Returns
+        {theme: colour} for the themes it changed."""
+        c, rom, Q = self.m["cells"], self.rom, ("tl", "tr", "bl", "br")
+        T = lambda k, i: rom[self._table("cells", k, i)]
+        cells = [i for i in range(c["count"]) if T("bd", i) == 0]; coin = c["names"]["COIN"]
+        pixels = lambda d: [(d[y] >> (7 - x) & 1) | (d[8 + y] >> (7 - x) & 1) << 1 for y in range(8) for x in range(8)]
+        # for each theme: the colour its backdrop has most of, and for palettes 1..3 the entry to spare (0: none)
+        themes = {}
+        for t, b in enumerate(self.m["backdrops"]):
+            pal = rom[self.m["palettes"]["theme"] + 16 * t:][:16]; seen = [0] * 64; tiles = {}
+            for piece in rom[b["offset"] + 1024:b["offset"] + 1024 + b["w"] * b["h"]]:
+                for q in range(4):
+                    n = rom[b["offset"] + 256 * q + piece]; tiles[n] = tiles.get(n, 0) + 1
+            for n, times in tiles.items():
+                at = b["tiles_offset"] + 16 * (n - b["first_tile"]) if n >= b["first_tile"] else c["shared_offsets"][t] + 16 * (n - c["own_tiles"]) if n >= c["own_tiles"] else c["offset"] + 16 * n
+                for v in pixels(rom[at:at + 16]): seen[pal[v] & 63] += times
+            most = max(range(64), key=lambda v: (seen[v], -v))
+            spare = [0] + [next((k for k in (1, 2, 3) if pal[4 * p + k] == pal[0]), 0) for p in (1, 2, 3)]
+            if most != pal[0] and spare[T("pal", coin) & 3]: themes[t] = (most, spare)
+        if not themes: return {}
+        kinds = sorted({tuple(s) for _, s in themes.values()})
+        # what becomes of a tile's pixels in a cell of palette p: the spare colour was the ground colour, so it is 0 now,
+        # and 0 becomes the spare colour if the cell is one to see through
+        def turned(d, p, see, kind, on):
+            k = kind[p] if p in on else 0
+            return [(k if see else 0) if v == 0 else 0 if v == k else v for v in pixels(d)] if k else pixels(d)
+        def sorts(see):
+            """every tile in use -> {what it becomes, in each kind of theme: the cells' corners that want it so}"""
+            on = {T("pal", i) & 3 for i in cells if i in see}; out = {}
+            for s in (False, True):                       # (the plain ones first: they keep the tile's number)
+                for i in cells:
+                    if (i in see) != s: continue
+                    for q in Q:
+                        t = T(q, i); w = tuple(tuple(turned(self._bg_read(t), T("pal", i) & 3, s, k, on)) for k in kinds)
+                        out.setdefault(t, {}).setdefault(w, []).append((q, i))
+            return on, out
+        def room(out): return c["tiles"] - len(set(out) | {0}) - sum(len(w) - 1 for w in out.values())
+        see = {coin}
+        while room(sorts(see)[1]) < 0:                    # the coin must have its tiles: let the two most alike be one
+            use = sorted({T(q, i) for i in cells for q in Q}); px = {t: pixels(self._bg_read(t)) for t in use}
+            d, a, b = min((sum(x != y for x, y in zip(px[a], px[b])), a, b) for a in use for b in use if a < b)
+            if d > 4: raise ValueError("no background tiles left for coins with the wall behind them")
+            for i in cells:
+                for q in Q:
+                    if T(q, i) == b: rom[self._table("cells", q, i)] = a
+        for n in c["see_through"]:                        # the others as far as the tiles go
+            i = c["names"][n]
+            if i in cells and i not in see and room(sorts(see | {i})[1]) >= 0: see.add(i)
+        on, out = sorts(see); used = set(out) | {0}; become = {}
+        for t in sorted(out):
+            for n, (w, who) in enumerate(out[t].items()):
+                to = t
+                if n:
+                    to = next(v for v in range(c["tiles"]) if v not in used); used.add(to); self._bg_write(to, self._bg_read(t))
+                    for q, i in who: rom[self._table("cells", q, i)] = to
+                become[to] = w
+        raw = lambda v: tile_bytes([v[y:y + 8] for y in range(0, 64, 8)], 0, 0)
+        pages = []
+        for t, (most, spare) in themes.items():
+            n = kinds.index(tuple(spare)); key = tuple(spare[p] if p in on else 0 for p in (1, 2, 3))
+            if key not in pages:
+                if len(pages) == len(c["alt"]): raise ValueError("too many kinds of themes")
+                alt = c["alt"][len(pages)]; pages.append(key)
+                self._put(alt["cells"], rom[c["offset"]:c["offset"] + 16 * c["own_tiles"]])
+                for v, w in become.items():
+                    if v < c["own_tiles"]: self._put(alt["cells"] + 16 * v, raw(w[n]))
+                # the brushes' pictures stand on the status line, which has the ground colour
+                br = c["brushes"]; self._put(alt["brushes"], rom[br["offset"]:br["offset"] + 2048]); want = {}
+                for i in range(br["count"]):
+                    for q in Q: want.setdefault(rom[br["tables"][q] + i], set()).add(rom[br["tables"]["pal"] + i] >> 2 & 3)
+                for v, ps in want.items():
+                    if v >= 128 and len(ps) == 1:
+                        at = 16 * (v - 128); self._put(alt["brushes"] + at, raw(turned(rom[br["offset"] + at:br["offset"] + at + 16], min(ps), False, spare, on)))
+            rom[c["page_of_theme"] + t] = c["alt"][pages.index(key)]["page"]
+            for v, w in become.items():
+                if v >= c["own_tiles"]: self._put(c["shared_offsets"][t] + 16 * (v - c["own_tiles"]), raw(w[n]))
+            for p in on:
+                if spare[p]: rom[self.m["palettes"]["theme"] + 16 * t + 4 * p + spare[p]] = most
+        return {self.m["backdrops"][t]["name"]: most for t, (most, _) in themes.items()}
+
     # ------------------------------------------------------------ tunes
     def set_song(self, name, song):
         """Replace a tune (skin.json songs.names).  song = dict(bpm=, ticks_per_beat=, loop=, pulse1=, pulse2=,

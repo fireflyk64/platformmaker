@@ -553,9 +553,14 @@
     lda (wp),y
     cmp #C_WINDOW
     beq @out
+    cmp #C_COIN_DARK            ; (a coin above in such a room)
+    beq @dark
 @air:
     lda #C_AIR
 @out:
+    rts
+@dark:
+    lda #C_WINDOW
     rts
 .endproc
 
@@ -610,6 +615,8 @@
     lda theme_chr,x
     sta chr_back
     sta chr_hud
+    lda theme_cells,x
+    sta chr_view
     ldx #1
     jmp set_chr
 .endproc

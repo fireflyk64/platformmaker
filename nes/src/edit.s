@@ -432,8 +432,7 @@ ed_hud_text:
     dex
     bne :-
     jsr theme_palette
-    lda #CHR_BRUSH              ; the status line shows the brush's picture
-    sta chr_hud
+    jsr brush_page              ; the status line shows the brush's picture
     lda ed_valid
     bne :+
     mov16 ed_x, lvl_sx
@@ -729,6 +728,18 @@ theme_tune:
     .byte 0, 1, 2, 3, 29, 35, 30, 7, 34, 15, 15, 30, 5, 12, 29, 34, 35, 35, 20, 36, 9, 10, 22, 28, 22, 37, 21, 24, 25, 37
     .assert * - theme_tune = NTHEMES, error, "a tune for every backdrop"
 ; the next backdrop; kept in the level's header
+; the brushes' pictures for the status line: the ones that go with the cells' page in use
+.proc brush_page
+    lda chr_view
+    cmp #CHR_CELLS
+    bne :+
+    lda #CHR_BRUSH-2
+:   clc
+    adc #2
+    sta chr_hud
+    rts
+.endproc
+
 .proc ed_next_theme
     inc lvl_theme
     lda lvl_theme
@@ -751,8 +762,7 @@ theme_tune:
 :   lda lvl_flags
     sta SAVE_LEVEL+6
     jsr theme_palette
-    lda #CHR_BRUSH
-    sta chr_hud
+    jsr brush_page
     rts
 .endproc
 
@@ -1171,10 +1181,24 @@ theme_tune:
     jmp @start
     cmp #C_LAVA_TOP
     beq @lava
+    cmp #C_COIN
+    beq @coin
     cmp #C_LINK
     bne :+
     jmp ed_link_click
 :   jmp ed_set
+@coin:                          ; in a room filled with the dark wall it is the one that goes with it
+    dec16 gy
+    jsr ed_get
+    inc16 gy
+    ldx #C_COIN_DARK
+    cmp #C_WINDOW
+    beq :+
+    cmp #C_COIN_DARK
+    beq :+
+    ldx #C_COIN
+:   txa
+    jmp ed_set
 @ground:
     ; grass on top unless there is ground above; ground below loses its grass
     dec16 gy

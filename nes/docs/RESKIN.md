@@ -186,6 +186,20 @@ s.setSprite("GOOMBA1", await picture(s, "my_walker.png", [0x16, 0x28, 0x0f]), 3)
 For a cell, pass a fourth argument (`zero=` in Python): the console colour that should become colour 0, usually
 black (`0x0F`).
 
+## What shows behind a coin
+
+The console has one layer behind the sprites, so the see-through part of a coin (colour 0) cannot show the backdrop: it
+shows the ground colour of the whole screen. In a sky that is right; on a grey castle wall it is a black box. Call
+`see_through()` (`seeThrough()` in TypeScript) once, after everything else. For each theme it finds the colour the
+backdrop has most of. If that is not the ground colour, and the coin's palette in that theme has an entry to spare (one
+of its three colours is the ground colour again), the entry becomes that colour and the coin gets it behind it, and so do
+the other cells of that palette one sees through (poles, springs, flags), as far as the tiles go. So: if the walls of a
+theme are not the ground colour, give the coin's palette there the ground colour as one of its three.
+It returns the themes it changed, with the colour.
+
+`COIN_DARK` is the coin in a room filled with `WINDOW` (the dark wall); it keeps the ground colour behind it. It follows
+`COIN` by itself.
+
 ## Colours
 
 A colour is a console colour number, `$00` to `$3F`: the high digit is the brightness (0 dark to 3 pale), the
@@ -356,6 +370,9 @@ s.set_sfx("JUMP", pulse=[(300 + 45 * i, 12 - i, 1) for i in range(10)])         
 s.set_sfx("COIN", pulse=[(988, 12, 2)] * 4 + [(1319, 12 - i, 2) for i in range(12)],
           noise=[(2, 6), (2, 3)])                                                       # (period, volume)
 
+# ---- last of all: coins get the backdrop's commonest colour behind them, where there is a palette entry to spare
+s.see_through()
+
 open(out_path, "wb").write(s.rom)
 print("wrote", out_path)
 ```
@@ -459,6 +476,9 @@ s.setSfx("COIN", {
   pulse: [...count(4).map((): [number, number, number] => [988, 12, 2]), ...count(12).map((i): [number, number, number] => [1319, 12 - i, 2])],
   noise: [[2, 6], [2, 3]], // [period, volume]
 });
+
+// ---- last of all: coins get the backdrop's commonest colour behind them, where there is a palette entry to spare
+s.seeThrough();
 
 writeFileSync(outPath, s.rom);
 console.log("wrote", outPath);

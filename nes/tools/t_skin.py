@@ -56,6 +56,28 @@ try:
     s.set_cell("BRICK", ["0123" * 4] * 15); check("a picture of the wrong size is refused", False)
 except ValueError: check("a picture of the wrong size is refused", True)
 
+# coins on a wall: the backdrop's grey behind them, the ground colour behind those in a dark room, and no solid cell or other theme changes
+s = Skin(old, json.load(open(os.path.join(B, "skin.json")))); c = s.m["cells"]; b = next(b for b in s.m["backdrops"] if b["name"] == "CASTLE")
+s.set_theme_palette("CASTLE", 0, [0x0F, 0x00, 0x10, 0x20]); s.set_theme_palette("CASTLE", 3, [0x27, 0x0F, 0x30])
+s.set_backdrop("CASTLE", [[1 if x % 16 and y % 8 else 0 for x in range(16 * b["w"])] for y in range(16 * b["h"])])
+def colours(name, theme):
+    """the 16x16 pixels of a cell as the console shows them in a theme, in console colours"""
+    i = c["names"][name]; page = s.m["font"]["offset"] + 0x400 * s.rom[c["page_of_theme"] + theme]; pal = s.rom[s.m["palettes"]["theme"] + 16 * theme:][:16]; out = []
+    for y in range(16):
+        for x in range(16):
+            t = s.rom[s._table("cells", ("tl", "tr", "bl", "br")[y // 8 * 2 + x // 8], i)]; o = page + 16 * t if t < 128 else c["shared_offsets"][theme] + 16 * (t - 128)
+            out.append(pal[4 * s.rom[s._table("cells", "pal", i)] + ((s.rom[o + y % 8] >> (7 - x % 8) & 1) | (s.rom[o + 8 + y % 8] >> (7 - x % 8) & 1) << 1)])
+    return out
+shown = [n for n, i in c["names"].items() if s.rom[s._table("cells", "bd", i)] == 0]
+was = {(n, t): colours(n, t) for n in shown for t in range(len(s.m["backdrops"]))}; changed = s.see_through(); castle = s.m["backdrops"].index(b)
+now = {k: colours(*k) for k in was}; differ = {k for k in was if was[k] != now[k]}
+check("see_through() finds the grey wall", changed == {"CASTLE": 0x00}, changed)
+check("the coin has it behind it, the coin in a dark room has not", now["COIN", castle][0] == 0x00 and now["COIN_DARK", castle] == was["COIN_DARK", castle] == was["COIN", castle])
+seen = {n for n, t in differ if t == castle and now[n, t].count(0x00) > was[n, t].count(0x00) + 8}
+most = max([sum(p != q for p, q in zip(was[k], now[k])) for k in differ if k[1] != castle or k[0] not in seen] or [0])
+# (where the page is full the most alike tiles become one: at most 4 pixels in each 8x8 tile of some other cell)
+check("only cells to see through change, in that theme alone", "COIN" in seen and seen <= set(c["see_through"]) and most <= 8, "%s; elsewhere at most %d of 256 pixels" % (sorted(seen), most))
+
 # a hero with only some of the poses: the others borrow from his, in both players' pages, and never show the old hero
 s = Skin(old, json.load(open(os.path.join(B, "skin.json")))); h = s.m["sprites"]["hero"]; F = h["frames"]
 for i, f in enumerate(("STAND", "WALK1", "WALK2", "WALK3", "JUMP")): s.set_hero(f, [[1 + i % 3] * 16] * 32, [[1 + i % 3] * 16] * 16)
