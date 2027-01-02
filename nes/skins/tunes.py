@@ -1,7 +1,7 @@
 """Tunes for the Sunny skin, all written for it.  A melody is a line of  note:sixteenths ; the chords give the bass and the second voice."""
 CH = {"C": "C E G", "F": "F A C", "G": "G B D", "Am": "A C E", "Dm": "D F A", "Em": "E G B", "D": "D F# A", "A": "A C# E", "Bb": "A# D F", "Eb": "D# G A#", "Gm": "G A# D", "Cm": "C D# G", "E": "E G# B", "B": "B D# F#", "C#m": "C# E G#", "Ab": "G# C D#", "Fm": "F G# C"}
 ORDER = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-DRUMS = {"k": (12, [(9, 2), (4, 2), (0, 1)]), "s": (5, [(8, 2), (4, 3), (1, 2), (0, 1)]), "h": (2, [(4, 1), (1, 2), (0, 1)])}
+DRUMS = {"k": (12, [(9, 2), (4, 2), (0, 1)]), "s": (6, [(5, 2), (3, 3), (1, 2), (0, 1)]), "h": (3, [(2, 1), (1, 2), (0, 1)])}
 def line(text): return [(n, int(t)) for n, t in (w.split(":") for w in text.split())]
 def octave(n, o): return n + str(o)
 NOTE = lambda n: ORDER.index(n[:-1]) + 12 * int(n[-1])
@@ -13,7 +13,7 @@ def under(mel, chords, bar):
         tones = [ORDER.index(x) for x in CH[chords[at // bar]].split()]; at += t
         out.append((n, t) if n == "r" else (NAME(next(k for k in range(NOTE(n) - 3, 0, -1) if k % 12 in tones)), t))
     return out
-def tune(bpm, *parts, duty=2, loop=True, bar=16, vol=12):
+def tune(bpm, *parts, duty=2, loop=True, bar=16, vol=9):
     """parts: (melody, chords, bass, second voice, drums), played one after the other"""
     mel, b, c, d = [], [], [], []
     for melody, chords, bass, comp, drum in parts:
@@ -33,8 +33,9 @@ def tune(bpm, *parts, duty=2, loop=True, bar=16, vol=12):
             elif comp == "waltz": c += [("r", 4), (hi(t), 2), ("r", 2), (hi(f), 2), ("r", 2)]
             elif comp == "pad": c += [(hi(t), bar // 2), (hi(f), bar // 2)]
             d += [(ch if ch != "." else "r", 1) for ch in (drum or "." * bar)]
-    s = dict(bpm=bpm, ticks_per_beat=4, loop=loop, pulse1=dict(duty=duty, volume=vol, envelope=[(13, 3), (10, 5), (8, 10), (6, 1)], release=5, notes=mel),
-             pulse2=dict(duty=1, volume=7, envelope=[(10, 2), (7, 5), (4, 1)], release=4, notes=c), triangle=dict(notes=b))
+    # the melody is struck and dies away: held loud, a bare square wave grates over the softer voices
+    s = dict(bpm=bpm, ticks_per_beat=4, loop=loop, pulse1=dict(duty=duty, volume=vol, envelope=[(11, 2), (9, 4), (7, 8), (5, 12), (4, 1)], release=7, notes=mel),
+             pulse2=dict(duty=2, volume=8, envelope=[(10, 2), (7, 5), (4, 1)], release=4, notes=c), triangle=dict(notes=b))
     if any(n != "r" for n, _ in d):
         m = []                                                          # run the rests together
         for n, t in d:
@@ -71,19 +72,19 @@ FAIR2 = ("A5:2 C6:2 A5:2 F5:2 A5:4 C6:4 B5:2 D6:2 B5:2 G5:2 B5:4 D6:4 G5:2 B5:2 
 def aba(bpm, a, b, comp, drum, **k): return tune(bpm, (*a, comp, drum), b, (*a, "under", drum), **k)
 TUNES = {
  "morning": aba(132, MORNING, MORNING2, "off", STEP), "meadow": aba(148, MEADOW, MEADOW2, "off", STEP), "bounce": aba(172, BOUNCE, BOUNCE2, "roll", RUN),
- "castle": aba(138, CASTLE, CASTLE2, "roll", MARCH, duty=1), "grumble": aba(160, GRUMBLE, GRUMBLE2, "roll", "k.hkshk.k.hksss.", duty=1), "fair": aba(184, FAIR, FAIR2, "off", "k.hhs.hhk.hhs.hh"),
+ "castle": aba(138, CASTLE, CASTLE2, "roll", MARCH), "grumble": aba(160, GRUMBLE, GRUMBLE2, "roll", "k.hkshk.k.hksss."), "fair": aba(184, FAIR, FAIR2, "off", "k.hhs.hhk.hhs.hh"),
  "cave": tune(104, ("D4:2 r:2 F4:2 r:2 A4:2 r:2 F4:2 r:2 D4:4 r:12 C4:2 r:2 D#4:2 r:2 G4:2 r:2 D#4:2 r:2 D4:4 r:12 D5:2 r:2 A#4:2 r:2 G4:2 r:2 D4:4 D#4:4 G4:4 C5:4 r:4 "
                     "D5:2 r:2 C5:2 r:2 A4:2 r:2 F4:2 r:2 D4:8 r:8", "Dm Dm Cm Dm Gm Cm Dm Dm", "walk", "off", DRIP),
                    ("G4:2 r:2 A#4:2 r:2 D5:4 r:4 G4:2 r:2 C5:2 r:2 A#4:4 r:4 F4:2 r:2 A4:2 r:2 D5:4 r:4 C5:2 r:2 A4:2 r:2 F4:4 r:4 "
-                    "D5:2 r:2 F5:2 r:2 D5:4 A#4:4 C5:2 r:2 E5:2 r:2 C5:4 A4:4 F4:2 r:2 D4:2 r:2 A4:4 F4:4 D4:4 r:12", "Gm Gm Dm Dm Bb Am Dm Dm", "bounce", "pad", DRIP), duty=1),
+                    "D5:2 r:2 F5:2 r:2 D5:4 A#4:4 C5:2 r:2 E5:2 r:2 C5:4 A4:4 F4:2 r:2 D4:2 r:2 A4:4 F4:4 D4:4 r:12", "Gm Gm Dm Dm Bb Am Dm Dm", "bounce", "pad", DRIP)),
  "waves": tune(112, ("E5:8 G5:4 C6:8 B5:4 A5:8 F5:4 G5:12 D5:8 F5:4 B5:8 A5:4 G5:8 E5:4 C5:8 r:4 E5:8 G5:4 C6:8 D6:4 C6:4 A5:4 F5:4 E5:12 D5:4 E5:4 F5:4 A5:4 G5:4 B4:4 C5:12 C5:8 r:4",
                      "C C F C G G C C C C F C Dm G C C", "waltz", "waltz", None),
                     ("A5:8 C6:4 G5:12 F5:8 A5:4 D5:12 E5:4 G5:4 C6:4 C6:8 A5:4 F5:4 D5:4 F5:4 G5:8 r:4", "F C Dm G C Am Dm G", "waltz", "under", None), bar=12),
  "spooks": tune(118, ("E4:4 B4:4 A#4:2 B4:6 G4:4 B4:4 E4:8 C5:4 B4:4 A4:4 C5:4 F#4:8 r:8 E4:4 B4:4 G5:4 E5:4 D5:4 B4:4 G4:8 A4:4 C5:4 E5:4 C5:4 B4:4 G4:4 E4:8", "Em Em Am B Em G Am Em", "walk", "pad", "h.......h...h..."),
                      ("C5:4 E5:4 G5:4 F#5:2 E5:2 D#5:4 F#5:4 B4:8 E5:4 G5:4 B5:4 A5:2 G5:2 F#5:4 D#5:4 B4:8 A4:4 C5:4 E5:8 G4:4 B4:4 E5:8 F#4:4 B4:4 D#5:4 F#5:4 E5:4 r:4 E4:4 r:4",
-                      "C B Em B Am Em B Em", "bounce", "roll", "h...h...h...h..."), duty=0),
+                      "C B Em B Am Em B Em", "bounce", "roll", "h...h...h...h...")),
  "dazzle": tune(200, ("C5:2 E5:2 G5:2 C6:2 G5:2 E5:2 C5:2 E5:2 A5:2 F5:2 C5:2 F5:2 A5:2 C6:2 A5:2 F5:2 E5:2 A5:2 C6:2 A5:2 E5:2 C5:2 E5:2 A5:2 F5:2 A5:2 C6:2 A5:2 F5:2 C5:2 F5:2 A5:2 "
-                      "D5:2 F5:2 A5:2 D6:2 A5:2 F5:2 D5:2 F5:2 G5:2 B5:2 D6:2 B5:2 G5:2 D5:2 G5:2 B5:2 C6:2 G5:2 E5:2 G5:2 C6:4 E5:4 D5:2 G5:2 B5:2 D6:2 B5:4 G5:4", "C F Am F Dm G C G", "pulse", "roll", "k.h.s.h.k.h.s.hh"), duty=1),
+                      "D5:2 F5:2 A5:2 D6:2 A5:2 F5:2 D5:2 F5:2 G5:2 B5:2 D6:2 B5:2 G5:2 D5:2 G5:2 B5:2 C6:2 G5:2 E5:2 G5:2 C6:4 E5:4 D5:2 G5:2 B5:2 D6:2 B5:4 G5:4", "C F Am F Dm G C G", "pulse", "roll", "k.h.s.h.k.h.s.hh")),
  "oops": tune(150, ("B4:2 F5:2 r:2 F5:2 E5:3 D5:3 B4:2 G4:2 E4:2 r:2 E4:2 C4:8", "G C", "walk", "pad", None), loop=False),
  "hooray": tune(168, ("G4:2 C5:2 E5:2 G5:2 C6:4 G5:4 A5:2 F5:2 A5:2 C6:2 D6:4 C6:4 C6:4 G5:2 E5:2 C6:8", "C F C", "bounce", "roll", "k.h.s.h.k.h.s.s."), loop=False),
  "goodnight": tune(84, ("E5:4 D5:4 C5:4 G4:4 A4:4 F4:4 G4:8 F4:4 E4:4 D4:4 G4:4 C4:12 r:4", "C F G C", "walk", "pad", None), loop=False),
